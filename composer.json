@@ -57,6 +57,7 @@
     "phpstan/phpstan": "^2.2",
     "phpunit/phpunit": "^11.5",
     "rector/rector": "^2.5",
+    "silverorange/mdb2_driver_pgsql": "^2.3",
     "staabm/annotate-pull-request-from-checkstyle": "^1.8"
   },
   "autoload": {

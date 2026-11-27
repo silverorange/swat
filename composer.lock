@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bf2c4f33e9482a8bc4902c90b3e9b9b5",
+    "content-hash": "0cc9add3b43a3df97d45bb0d1b752011",
     "packages": [
         {
             "name": "league/climate",
@@ -3701,6 +3701,63 @@
             "time": "2024-10-09T05:16:32+00:00"
         },
         {
+            "name": "silverorange/mdb2_driver_pgsql",
+            "version": "2.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/silverorange/MDB2_Driver_pgsql.git",
+                "reference": "a79aba8d3241cbbb3d26b38994e0c17d1921f572"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/silverorange/MDB2_Driver_pgsql/zipball/a79aba8d3241cbbb3d26b38994e0c17d1921f572",
+                "reference": "a79aba8d3241cbbb3d26b38994e0c17d1921f572",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "ext-pgsql": "*",
+                "pear/pear-core-minimal": "^1.9.0",
+                "php": ">=8.2",
+                "silverorange/mdb2": "^3.2.0"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "3.88.2",
+                "phpstan/phpstan": "^2.2",
+                "rector/rector": "^2.4"
+            },
+            "type": "library",
+            "autoload": {
+                "classmap": [
+                    "MDB2/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-2-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Michael Gauthier",
+                    "email": "mike@silverorange.com"
+                }
+            ],
+            "description": "This is the PostgreSQL MDB2 driver.",
+            "homepage": "https://github.com/silverorange/MDB2_Driver_pgsql",
+            "keywords": [
+                "database",
+                "orm",
+                "postgres",
+                "postgresql"
+            ],
+            "support": {
+                "issues": "https://github.com/silverorange/MDB2_Driver_pgsql/issues",
+                "source": "https://github.com/silverorange/MDB2_Driver_pgsql/tree/2.3.0"
+            },
+            "time": "2026-07-15T18:21:11+00:00",
+            "published-time": "2026-07-15T21:16:18+00:00"
+        },
+        {
             "name": "staabm/annotate-pull-request-from-checkstyle",
             "version": "1.8.7",
             "source": {
@@ -5148,5 +5205,5 @@
     "platform-dev": {
         "ext-simplexml": "*"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

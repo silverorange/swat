@@ -143,7 +143,7 @@ class SwatDB extends SwatObject
      *                                     the id. Can be given in the form type:name where type is a
      *                                     standard MDB2 datatype. If type is ommitted, then integer is
      *                                     assummed for this field.
-     * @param array              $ids      An array of identifiers corresponding to the database
+     * @param array|Iterator     $ids      An array of identifiers corresponding to the database
      *                                     rows to be updated. The type of the individual identifiers should
      *                                     correspond to the type of $id_field.
      * @param string             $where    an optional additional where clause
@@ -395,24 +395,24 @@ class SwatDB extends SwatObject
     /**
      * Performs a stored procedure.
      *
-     * @param MDB2_Driver_Common            $db      the database connection
-     * @param string                        $proc    the name of the stored
-     *                                               procedure to execute
-     * @param mixed                         $params  the parameters to pass to
-     *                                               the stored procedure. Use
-     *                                               an array for more than one
-     *                                               parameter.
-     * @param string|SwatDBRecordsetWrapper $wrapper optional. The object or
-     *                                               name of class with which
-     *                                               to wrap the result set. If
-     *                                               not specified,
-     *                                               {@link SwatDBDefaultRecordsetWrapper}
-     *                                               is used. Specify
-     *                                               <kbd>null</kbd> to return
-     *                                               an unwrapped MDB2 result.
-     * @param array                         $types   optional. An array of MDB2 datatypes
-     *                                               for the columns of the
-     *                                               result set.
+     * @param MDB2_Driver_Common                 $db      the database connection
+     * @param string                             $proc    the name of the stored
+     *                                                    procedure to execute
+     * @param mixed                              $params  the parameters to pass to
+     *                                                    the stored procedure. Use
+     *                                                    an array for more than one
+     *                                                    parameter.
+     * @param string|SwatDBRecordsetWrapper|null $wrapper optional. The object or
+     *                                                    name of class with which
+     *                                                    to wrap the result set. If
+     *                                                    not specified,
+     *                                                    {@link SwatDBDefaultRecordsetWrapper}
+     *                                                    is used. Specify
+     *                                                    <kbd>null</kbd> to return
+     *                                                    an unwrapped MDB2 result.
+     * @param array                              $types   optional. An array of MDB2 datatypes
+     *                                                    for the columns of the
+     *                                                    result set.
      *
      * @return mixed A recordset containing the query result. If <i>$wrapper</i>
      *               is specified as null, a MDB2_Result_Common object is
@@ -503,7 +503,7 @@ class SwatDB extends SwatObject
      *                                        contains the values from the bound table.  Can be given in the
      *                                        form type:name where type is a standard MDB2 datatype. If type is
      *                                        ommitted, then integer is assummed for this field.
-     * @param array              $values      An array of values that should be stored in the
+     * @param array|Iterator     $values      An array of values that should be stored in the
      *                                        $value_field. The type of the individual values should
      *                                        correspond to the type of $value_field.
      * @param string             $bound_table the table bound through the binding table
@@ -1111,9 +1111,9 @@ class SwatDB extends SwatObject
      * classes, such as {@link SwatTreeFlydown} and
      * {@link @SwatChecklistTree}.
      *
-     * @param MDB2_Driver_Common $rs The MDB2 result set, usually the result of
-     *                               a stored procedure. Must be wrapped in
-     *.       {@link SwatDBRecordsetWrapper}.
+     * @param iterable         $rs               the rows to build the tree from,
+     *                                           usually a {@link SwatDBRecordsetWrapper}
+     *                                           of the result of a stored procedure
      * @param string           $title_field_name The name of the database field
      *                                           representing the title
      * @param string           $level_field_name the name of the database field

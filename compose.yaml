@@ -1,0 +1,22 @@
+# Local database for the SwatDB integration tests.
+#
+#   docker compose up -d --wait
+#   SWATDB_TEST_DSN=pgsql://postgres:postgres@127.0.0.1:5432/swatdb_test composer test
+#   docker compose down
+
+services:
+  postgres:
+    image: postgres:14
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: swatdb_test
+    ports:
+      - '5432:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres']
+      interval: 2s
+      timeout: 5s
+      retries: 15
