@@ -4,10 +4,22 @@
     xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
     bootstrap="vendor/autoload.php"
     colors="true"
+    requireCoverageMetadata="true"
 >
+    <php>
+        <!-- Matches compose.yaml. A real environment variable takes precedence,
+             or copy this file to phpunit.xml to override locally. -->
+        <env
+            name="SWATDB_TEST_DSN"
+            value="pgsql://postgres:postgres@127.0.0.1:5432/swatdb_test"
+        />
+    </php>
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/unit</directory>
+        </testsuite>
+        <testsuite name="Integration">
+            <directory>tests/integration</directory>
         </testsuite>
     </testsuites>
     <source>

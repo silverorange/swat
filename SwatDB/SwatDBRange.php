@@ -20,7 +20,7 @@ class SwatDBRange extends SwatObject
     /**
      * The limit of this range.
      *
-     * @var int
+     * @var ?int
      *
      * @see SwatDBRange::getLimit()
      */
@@ -38,9 +38,9 @@ class SwatDBRange extends SwatObject
     /**
      * Creates a new database range.
      *
-     * @param int $limit  the limit of this range
-     * @param int $offset optional. The offset of this range. If not
-     *                    specified, defaults to 0.
+     * @param ?int $limit  the limit of this range, or null for no limit
+     * @param int  $offset optional. The offset of this range. If not
+     *                     specified, defaults to 0.
      */
     public function __construct($limit, $offset = 0)
     {
@@ -51,7 +51,7 @@ class SwatDBRange extends SwatObject
     /**
      * Gets the limit of this range.
      *
-     * @return int the limit of this range
+     * @return ?int the limit of this range, or null for no limit
      */
     public function getLimit()
     {
