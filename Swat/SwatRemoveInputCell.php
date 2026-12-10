@@ -40,7 +40,7 @@ class SwatRemoveInputCell extends SwatInputCell
 
         ob_start();
 
-        $view = $this->getFirstAncestor('SwatTableView');
+        $view = $this->getFirstAncestor(SwatTableView::class);
         $view_id = $view === null ? null : $view->id;
         $id = $view_id === null ? $row->id : $view_id . '_' . $row->id;
 

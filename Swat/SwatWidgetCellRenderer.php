@@ -685,7 +685,7 @@ class SwatWidgetCellRenderer extends SwatCellRenderer implements SwatUIParent, S
     {
         $name = $this->id . '_replicators';
 
-        $widget = $this->getFirstAncestor('SwatWidget');
+        $widget = $this->getFirstAncestor(SwatWidget::class);
         if ($widget->id) {
             $name = $widget->id . '_' . $name;
         }
@@ -700,7 +700,7 @@ class SwatWidgetCellRenderer extends SwatCellRenderer implements SwatUIParent, S
      */
     private function getForm()
     {
-        return $this->getFirstAncestor('SwatForm');
+        return $this->getFirstAncestor(SwatForm::class);
     }
 
     private function getClonedWidget($replicator)

@@ -758,7 +758,7 @@ class SwatTableViewInputRow extends SwatTableViewRow
      */
     private function getForm()
     {
-        $form = $this->getFirstAncestor('SwatForm');
+        $form = $this->getFirstAncestor(SwatForm::class);
 
         if ($form === null) {
             throw new SwatException(

@@ -163,10 +163,12 @@ abstract class SwatUIObject extends SwatObject
      * Retrieves the first ancestor object in the parent path that is a
      * descendant of the specified class name.
      *
-     * @param string $class_name class name to look for
+     * @template T of SwatUIObject
      *
-     * @return mixed the first ancestor object or null if no matching ancestor
-     *               is found
+     * @param class-string<T> $class_name class name to look for
+     *
+     * @return T|null the first ancestor object or null if no matching
+     *                ancestor is found
      *
      * @see SwatUIParent::getFirstDescendant()
      */

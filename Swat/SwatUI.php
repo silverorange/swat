@@ -542,7 +542,7 @@ class SwatUI extends SwatObject
     /**
      * Parses an XML object or widget element node into a PHP object.
      *
-     * @param array $node the XML element node to parse
+     * @param DOMElement $node the XML element node to parse
      *
      * @return SwatUIObject a reference to the object created
      *
@@ -583,7 +583,7 @@ class SwatUI extends SwatObject
     /**
      * Parses a single XML property node and applies it to an object.
      *
-     * @param array        $property_node the XML property node to parse
+     * @param DOMElement   $property_node the XML property node to parse
      * @param SwatUIObject $object        the object to apply the property to
      *
      * @throws SwatInvalidConstantExpressionException

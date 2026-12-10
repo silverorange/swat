@@ -100,7 +100,7 @@ class SwatCheckboxCellRenderer extends SwatCellRenderer implements SwatViewSelec
             if (isset($data[$this->id]) && is_array($data[$this->id])) {
                 $this->selected_values = $data[$this->id];
 
-                $view = $this->getFirstAncestor('SwatView');
+                $view = $this->getFirstAncestor(SwatView::class);
                 if ($view !== null) {
                     $selection = new SwatViewSelection($this->selected_values);
                     $view->setSelection($selection, $this);
@@ -138,7 +138,7 @@ class SwatCheckboxCellRenderer extends SwatCellRenderer implements SwatViewSelec
             $checkbox_tag->disabled = 'disabled';
         }
 
-        $view = $this->getFirstAncestor('SwatView');
+        $view = $this->getFirstAncestor(SwatView::class);
         if ($view !== null) {
             $selection = $view->getSelection($this);
             if ($selection->contains($this->value)) {
@@ -177,7 +177,7 @@ class SwatCheckboxCellRenderer extends SwatCellRenderer implements SwatViewSelec
      */
     public function getInlineJavaScript()
     {
-        $view = $this->getFirstAncestor('SwatView');
+        $view = $this->getFirstAncestor(SwatView::class);
         if ($view !== null) {
             $javascript = sprintf(
                 "var %s = new SwatCheckboxCellRenderer('%s', %s);",
@@ -224,7 +224,7 @@ class SwatCheckboxCellRenderer extends SwatCellRenderer implements SwatViewSelec
      */
     private function getForm()
     {
-        $form = $this->getFirstAncestor('SwatForm');
+        $form = $this->getFirstAncestor(SwatForm::class);
 
         if ($form === null) {
             throw new SwatException(

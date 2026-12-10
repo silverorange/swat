@@ -94,7 +94,7 @@ class SwatRadioButtonCellRenderer extends SwatCellRenderer implements SwatViewSe
             if (isset($data[$this->id])) {
                 $this->selected_value = $data[$this->id];
 
-                $view = $this->getFirstAncestor('SwatView');
+                $view = $this->getFirstAncestor(SwatView::class);
                 if ($view !== null) {
                     $selection = new SwatViewSelection([$this->selected_value]);
 
@@ -131,7 +131,7 @@ class SwatRadioButtonCellRenderer extends SwatCellRenderer implements SwatViewSe
             $radio_button_tag->disabled = 'disabled';
         }
 
-        $view = $this->getFirstAncestor('SwatView');
+        $view = $this->getFirstAncestor(SwatView::class);
         if ($view !== null) {
             $selection = $view->getSelection($this);
             if ($selection->contains($this->value)) {
@@ -170,7 +170,7 @@ class SwatRadioButtonCellRenderer extends SwatCellRenderer implements SwatViewSe
      */
     public function getInlineJavaScript()
     {
-        $view = $this->getFirstAncestor('SwatView');
+        $view = $this->getFirstAncestor(SwatView::class);
         if ($view !== null) {
             $javascript = sprintf(
                 "var %s = new SwatRadioButtonCellRenderer('%s', %s);",
@@ -218,7 +218,7 @@ class SwatRadioButtonCellRenderer extends SwatCellRenderer implements SwatViewSe
      */
     private function getForm()
     {
-        $form = $this->getFirstAncestor('SwatForm');
+        $form = $this->getFirstAncestor(SwatForm::class);
 
         if ($form === null) {
             throw new SwatException(

@@ -74,7 +74,7 @@ abstract class SwatView extends SwatControl implements SwatUIParent
         // add selectors of this view but not selectors of sub-views
         $selectors = $this->getDescendants('SwatViewSelector');
         foreach ($selectors as $selector) {
-            if ($selector->getFirstAncestor('SwatView') === $this) {
+            if ($selector->getFirstAncestor(SwatView::class) === $this) {
                 $this->addSelector($selector);
             }
         }
