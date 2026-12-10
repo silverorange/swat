@@ -4,6 +4,7 @@
     xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
     bootstrap="vendor/autoload.php"
     colors="true"
+    requireCoverageMetadata="true"
 >
     <php>
         <!-- Matches compose.yaml. A real environment variable takes precedence,
