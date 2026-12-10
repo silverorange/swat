@@ -182,7 +182,7 @@ class SwatDBDataObjectPersistenceTest extends SwatDBIntegrationTestCase
         $product->setDatabase($this->db);
         $product->title = 'Dated';
         $product->createdate = new SwatDate('2023-04-05 06:07:08');
-        $product->sku = 'dtd'; // @phpstan-ignore property.protected
+        $product->sku = 'dtd';
         $product->save();
 
         $this->assertSame(

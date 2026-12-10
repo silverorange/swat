@@ -58,7 +58,7 @@ class SwatDBDataObjectTest extends TestCase
         // the setter would upper-case the value
         $product = new SwatDBTestProduct(['sku' => 'lower']);
 
-        $this->assertSame('lower', $product->sku); // @phpstan-ignore property.protected
+        $this->assertSame('lower', $product->sku);
     }
 
     #[Test]
@@ -116,9 +116,9 @@ class SwatDBDataObjectTest extends TestCase
     public function changingProtectedPropertyMarksModified(): void
     {
         $product = new SwatDBTestProduct(['sku' => 'ABC']);
-        $product->sku = 'def'; // @phpstan-ignore property.protected
+        $product->sku = 'def';
 
-        $this->assertSame('DEF', $product->sku); // @phpstan-ignore property.protected
+        $this->assertSame('DEF', $product->sku);
         $this->assertSame(['sku' => 'DEF'], $product->getModifiedProperties());
     }
 
@@ -248,7 +248,7 @@ class SwatDBDataObjectTest extends TestCase
         $this->expectException(SwatDBException::class);
         $this->expectExceptionMessage("A property named 'nope' does not exist");
 
-        (new SwatDBTestProduct())->nope; // @phpstan-ignore property.notFound
+        (new SwatDBTestProduct())->nope;
     }
 
     #[Test]
@@ -258,7 +258,7 @@ class SwatDBDataObjectTest extends TestCase
 
         $this->expectException(SwatDBException::class);
 
-        $product->nope = 1; // @phpstan-ignore property.notFound
+        $product->nope = 1;
     }
 
     #[Test]
@@ -268,7 +268,7 @@ class SwatDBDataObjectTest extends TestCase
 
         $this->assertTrue(isset($product->category), 'internal property');
         $this->assertTrue(isset($product->tags), 'loader method');
-        $this->assertTrue(isset($product->sku), 'protected property'); // @phpstan-ignore property.protected
+        $this->assertTrue(isset($product->sku), 'protected property');
         $this->assertFalse(isset($product->nope));
     }
 
@@ -276,9 +276,9 @@ class SwatDBDataObjectTest extends TestCase
     public function protectedPropertyUsesAccessors(): void
     {
         $product = new SwatDBTestProduct();
-        $product->sku = 'abc'; // @phpstan-ignore property.protected
+        $product->sku = 'abc';
 
-        $this->assertSame('ABC', $product->sku); // @phpstan-ignore property.protected
+        $this->assertSame('ABC', $product->sku);
         $this->assertSame('ABC', $product->getSku());
     }
 
@@ -362,7 +362,7 @@ class SwatDBDataObjectTest extends TestCase
         $this->assertInstanceOf(SwatDBTestProduct::class, $copy);
         $this->assertNull($copy->id);
         $this->assertSame('Apple', $copy->title);
-        $this->assertSame('APL', $copy->sku); // @phpstan-ignore property.protected
+        $this->assertSame('APL', $copy->sku);
         $this->assertSame(3, $copy->getInternalValue('category'));
         $this->assertEquals($product->createdate, $copy->createdate);
         $this->assertTrue($copy->isModified(), 'duplicate should be saveable');
@@ -416,7 +416,7 @@ class SwatDBDataObjectTest extends TestCase
 
         $this->assertInstanceOf(SwatDBTestProduct::class, $copy);
         $this->assertSame('Pear', $copy->title);
-        $this->assertSame('APL', $copy->sku); // @phpstan-ignore property.protected
+        $this->assertSame('APL', $copy->sku);
         $this->assertSame(3, $copy->getInternalValue('category'));
         $this->assertEquals($product->createdate, $copy->createdate);
         $this->assertSame(['title' => 'Pear'], $copy->getModifiedProperties());
@@ -460,7 +460,7 @@ class SwatDBDataObjectTest extends TestCase
 
         $this->assertSame(1, $copy->id);
         $this->assertSame('Pear', $copy->title);
-        $this->assertSame('APL', $copy->sku); // @phpstan-ignore property.protected
+        $this->assertSame('APL', $copy->sku);
         $this->assertSame(3, $copy->getInternalValue('category'));
         $this->assertSame(['title' => 'Pear'], $copy->getModifiedProperties());
     }

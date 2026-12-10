@@ -147,7 +147,6 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     public function initializeFromResultSet(MDB2_Result_Common $rs)
     {
         if (MDB2::isError($rs)) {
-            // @phpstan-ignore method.notFound (MDB2_Error, not a result)
             throw new SwatDBException($rs->getMessage());
         }
 
@@ -925,7 +924,6 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
             $record_ids[] = $record->{$this->index_field};
         }
 
-        // @phpstan-ignore method.notFound (provided by the Datatype module)
         $record_ids = $this->db->implodeArray(
             $record_ids,
             $binding_field->type,
