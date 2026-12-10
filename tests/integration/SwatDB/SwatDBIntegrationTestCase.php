@@ -20,12 +20,15 @@ use PHPUnit\Framework\TestCase;
  *    codes, PEAR_Error, MDB2 options) are tagged with the "mdb2" group so
  *    they can be found and rewritten when the layer changes.
  *
- * Set the SWATDB_TEST_DSN environment variable to an MDB2-style DSN to run
- * these tests. The compose.yaml in the project root provides a suitable
- * PostgreSQL 14 database:
+ * These tests need a PostgreSQL database. The compose.yaml in the project
+ * root provides a suitable PostgreSQL 14 one, and phpunit.dist.xml defaults
+ * SWATDB_TEST_DSN (an MDB2-style DSN) to point at it:
  *
  *     docker compose up -d --wait
- *     SWATDB_TEST_DSN=pgsql://postgres:postgres@127.0.0.1:5432/swatdb_test composer test
+ *     composer test:integration
+ *
+ * To use a different database, set SWATDB_TEST_DSN in the environment or in
+ * a local phpunit.xml.
  *
  * WARNING: the "swatdb_test" schema in that database is dropped and
  * recreated before every test. Use a throwaway database.
@@ -49,12 +52,6 @@ abstract class SwatDBIntegrationTestCase extends TestCase
     protected function setUp(): void
     {
         $dsn = self::getDsn();
-
-        if ($dsn === null) {
-            self::markTestSkipped(
-                'Set SWATDB_TEST_DSN to run SwatDB integration tests.',
-            );
-        }
 
         $this->pdo = self::createPdo($dsn);
         $this->createSchema();
@@ -262,11 +259,17 @@ abstract class SwatDBIntegrationTestCase extends TestCase
     // }}}
     // {{{ connection helpers
 
-    private static function getDsn(): ?string
+    private static function getDsn(): string
     {
         $dsn = getenv('SWATDB_TEST_DSN');
 
-        return is_string($dsn) && $dsn !== '' ? $dsn : null;
+        if (!is_string($dsn) || $dsn === '') {
+            throw new RuntimeException(
+                'SWATDB_TEST_DSN is not set; see phpunit.dist.xml.',
+            );
+        }
+
+        return $dsn;
     }
 
     /**

@@ -88,8 +88,6 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-    env:
-      SWATDB_TEST_DSN: pgsql://postgres:postgres@127.0.0.1:5432/swatdb_test
     steps:
       - uses: actions/checkout@v7
         with:

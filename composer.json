@@ -76,6 +76,8 @@
     "sort-packages": true
   },
   "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
     "phpcs": "./vendor/bin/php-cs-fixer check -v",
     "phpcs:ci": "./vendor/bin/php-cs-fixer check --config=.php-cs-fixer.php --no-interaction --show-progress=none --using-cache=no --format=checkstyle",
     "phpcs:fix": "./vendor/bin/php-cs-fixer fix -v",
@@ -84,7 +86,11 @@
     "phpstan:ci": "./vendor/bin/phpstan analyze --no-progress --memory-limit 2G --error-format=github",
     "rector": "./vendor/bin/rector --dry-run",
     "rector:fix": "./vendor/bin/rector",
-    "test": "./vendor/bin/phpunit --no-coverage --no-logging",
+    "test": "@test:unit",
+    "test:all": "./vendor/bin/phpunit --no-coverage --no-logging",
+    "test:unit": "./vendor/bin/phpunit --no-coverage --no-logging --testsuite Unit",
+    "test:integration": "./vendor/bin/phpunit --no-coverage --no-logging --testsuite Integration",
+    "test:integration:docker": "composer db:up && { composer test:integration; status=$?; composer db:down; exit $status; }",
     "test:ci": "./vendor/bin/phpunit --no-coverage",
     "test:coverage": "rm -rf ./build && XDEBUG_MODE=coverage ./vendor/bin/phpunit && npx serve build/coverage"
   }

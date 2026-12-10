@@ -1,7 +1,7 @@
 # Local database for the SwatDB integration tests.
 #
 #   docker compose up -d --wait
-#   SWATDB_TEST_DSN=pgsql://postgres:postgres@127.0.0.1:5432/swatdb_test composer test
+#   composer test:integration
 #   docker compose down
 
 services:
