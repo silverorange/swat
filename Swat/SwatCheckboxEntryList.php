@@ -233,7 +233,9 @@ class SwatCheckboxEntryList extends SwatCheckboxList
 
         if ($this->hasEntryWidget($option_value)) {
             $entry = $this->getEntryWidget($option_value)->getFirst();
-            $entry_value = $entry->value;
+            if ($entry instanceof SwatEntry) {
+                $entry_value = $entry->value;
+            }
         }
 
         return $entry_value;
@@ -268,7 +270,10 @@ class SwatCheckboxEntryList extends SwatCheckboxList
             );
         }
 
-        $this->getEntryWidget($option_value)->getFirst()->value = $entry_value;
+        $entry = $this->getEntryWidget($option_value)->getFirst();
+        if ($entry instanceof SwatEntry) {
+            $entry->value = $entry_value;
+        }
     }
 
     /**
