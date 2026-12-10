@@ -940,8 +940,9 @@ class SwatForm extends SwatDisplayableContainer
 
         if ($this->autofocus) {
             $focusable = true;
+            $focus_id = null;
             if ($this->default_focused_control === null) {
-                $control = $this->getFirstDescendant('SwatControl');
+                $control = $this->getFirstDescendant(SwatControl::class);
                 if ($control === null) {
                     $focusable = false;
                 } else {

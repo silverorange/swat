@@ -593,10 +593,12 @@ class SwatWidgetCellRenderer extends SwatCellRenderer implements SwatUIParent, S
      * The descendant UI-objects of a widget cell renderer are cloned widgets,
      * not the prototype widget.
      *
-     * @param string $class_name class name to look for
+     * @template T of object
      *
-     * @return SwatUIObject the first descendant widget or null if no matching
-     *                      descendant is found
+     * @param class-string<T> $class_name class name to look for
+     *
+     * @return T|null the first descendant widget or null if no matching
+     *                descendant is found
      *
      * @see SwatUIParent::getFirstDescendant()
      */
