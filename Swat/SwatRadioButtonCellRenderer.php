@@ -192,7 +192,7 @@ class SwatRadioButtonCellRenderer extends SwatCellRenderer implements SwatViewSe
      *                          objects in the UI tree.
      *
      * @return static a deep copy of the UI tree starting with this UI
-     *                      object
+     *                object
      *
      * @see SwatUIObject::copy()
      */

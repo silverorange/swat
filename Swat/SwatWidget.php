@@ -438,7 +438,7 @@ abstract class SwatWidget extends SwatUIObject
      *                          objects in the UI tree.
      *
      * @return static a deep copy of the UI tree starting with this UI
-     *                      object
+     *                object
      *
      * @see SwatUIObject::copy()
      */
@@ -566,11 +566,11 @@ abstract class SwatWidget extends SwatUIObject
      *
      * @template T of SwatWidget
      *
-     * @param string         $key   the key of the composite widget to get
+     * @param string          $key   the key of the composite widget to get
      * @param class-string<T> $class optional. The class the composite widget
-     *                              is expected to be an instance of. This
-     *                              lets callers use properties and methods
-     *                              of the specific widget class.
+     *                               is expected to be an instance of. This
+     *                               lets callers use properties and methods
+     *                               of the specific widget class.
      *
      * @return T the specified composite widget
      *
@@ -600,7 +600,7 @@ abstract class SwatWidget extends SwatUIObject
 
         $widget = $this->composite_widgets[$key];
 
-        if (!($widget instanceof $class)) {
+        if (!$widget instanceof $class) {
             throw new SwatInvalidClassException(
                 sprintf(
                     "Composite widget with key of '%s' in %s is not an "

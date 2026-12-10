@@ -275,8 +275,8 @@ abstract class SwatUIObject extends SwatObject
      *                          same request.
      *
      * @return static a deep copy of the UI tree starting with this UI
-     *                      object. The returned UI object does not have a
-     *                      parent and can be inserted into another UI tree.
+     *                object. The returned UI object does not have a
+     *                parent and can be inserted into another UI tree.
      */
     public function copy($id_suffix = '')
     {
