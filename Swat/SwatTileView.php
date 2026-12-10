@@ -186,7 +186,7 @@ class SwatTileView extends SwatView
             $this->init();
         }
 
-        if ($this->getFirstAncestor('SwatForm') !== null) {
+        if ($this->getFirstAncestor(SwatForm::class) !== null) {
             $this->getCompositeWidget('check_all', SwatCheckAll::class)->process();
         }
 
@@ -729,7 +729,7 @@ class SwatTileView extends SwatView
     {
         if (
             $this->getCheckboxCellRenderer() === null
-            || $this->getFirstAncestor('SwatForm') === null
+            || $this->getFirstAncestor(SwatForm::class) === null
         ) {
             $show = false;
         } elseif ($this->show_check_all === null && count($this->model) > 1) {
@@ -769,7 +769,7 @@ class SwatTileView extends SwatView
      */
     protected function createCompositeWidgets()
     {
-        if ($this->getFirstAncestor('SwatForm') !== null) {
+        if ($this->getFirstAncestor(SwatForm::class) !== null) {
             $check_all = new SwatCheckAll();
             $this->addCompositeWidget($check_all, 'check_all');
         }

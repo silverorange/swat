@@ -1355,9 +1355,9 @@ class SwatDate extends DateTime implements Stringable
     /**
      * Adds the specified number of seconds to this date.
      *
-     * @param float $seconds the number of seconds to add
+     * @param float|int|string $seconds the number of seconds to add
      *
-     * @return DateTime this date object
+     * @return static this date object
      */
     public function addSeconds($seconds): DateTime
     {
@@ -1374,9 +1374,9 @@ class SwatDate extends DateTime implements Stringable
     /**
      * Subtracts the specified number of seconds from this date.
      *
-     * @param float $seconds the number of seconds to subtract
+     * @param float|int|string $seconds the number of seconds to subtract
      *
-     * @return DateTime this date object
+     * @return static this date object
      */
     public function subtractSeconds($seconds): DateTime
     {

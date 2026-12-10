@@ -53,7 +53,7 @@ abstract class SwatInputControl extends SwatControl
      */
     public function getForm()
     {
-        $form = $this->getFirstAncestor('SwatForm');
+        $form = $this->getFirstAncestor(SwatForm::class);
         if ($form === null) {
             $path = get_class($this);
             $object = $this->parent;

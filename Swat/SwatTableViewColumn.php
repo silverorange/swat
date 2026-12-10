@@ -89,7 +89,7 @@ class SwatTableViewColumn extends SwatCellRendererContainer
      * If this column's view has a {@link SwatTableViewInputRow} then this
      * column can contain one input cell for the input row.
      *
-     * @var array
+     * @var SwatInputCell|null
      *
      * @see SwatTableViewColumn::setInputCell()
      * @see SwatTableViewColumn::getInputCell()

@@ -70,7 +70,7 @@ class SwatToolbar extends SwatDisplayableContainer
     {
         $tools = [];
         foreach ($this->getDescendants('SwatToolLink') as $tool) {
-            if ($tool->getFirstAncestor('SwatToolbar') === $this) {
+            if ($tool->getFirstAncestor(SwatToolbar::class) === $this) {
                 $tools[] = $tool;
             }
         }

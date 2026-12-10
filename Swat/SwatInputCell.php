@@ -457,7 +457,7 @@ class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
      */
     protected function getInputRow()
     {
-        $view = $this->getFirstAncestor('SwatTableView');
+        $view = $this->getFirstAncestor(SwatTableView::class);
         if ($view === null) {
             return null;
         }
@@ -499,7 +499,7 @@ class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
             );
         }
 
-        $view = $this->getFirstAncestor('SwatTableView');
+        $view = $this->getFirstAncestor(SwatTableView::class);
         $view_id = $view === null ? null : $view->id;
         $suffix
             = $view_id === null
