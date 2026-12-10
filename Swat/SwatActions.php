@@ -479,7 +479,7 @@ class SwatActions extends SwatControl implements SwatUIParent
      *                          objects in the UI tree.
      *
      * @return static a deep copy of the UI tree starting with this UI
-     *                      object
+     *                object
      *
      * @see SwatUIObject::copy()
      */
