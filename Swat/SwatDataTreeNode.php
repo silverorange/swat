@@ -5,6 +5,8 @@
  *
  * @copyright 2005-2021 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @extends SwatTreeNode<SwatDataTreeNode>
  */
 class SwatDataTreeNode extends SwatTreeNode
 {
