@@ -7,6 +7,8 @@
  *
  * @copyright 2006-2016 silverorange
  * @license
+ *
+ * @extends SwatTreeNode<SwatTreeFlydownNode>
  */
 class SwatTreeFlydownNode extends SwatTreeNode
 {
@@ -71,7 +73,9 @@ class SwatTreeFlydownNode extends SwatTreeNode
      *
      * The parent of the child node is set to this node.
      *
-     * @param SwatTreeNode $child the child node to add to this node
+     * @param SwatDataTreeNode|SwatTreeFlydownNode $child the child node to add to
+     *                                                    this node. Data tree nodes are
+     *                                                    converted to flydown nodes.
      */
     public function addChild($child): void
     {
