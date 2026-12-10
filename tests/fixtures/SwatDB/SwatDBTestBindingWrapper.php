@@ -2,6 +2,8 @@
 
 /**
  * Recordset wrapper of {@link SwatDBTestProductTagBinding} objects.
+ *
+ * @extends SwatDBRecordsetWrapper<SwatDBTestProductTagBinding>
  */
 class SwatDBTestBindingWrapper extends SwatDBRecordsetWrapper
 {

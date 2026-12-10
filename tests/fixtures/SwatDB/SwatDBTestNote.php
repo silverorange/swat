@@ -5,6 +5,8 @@
  *
  * The "product" field is an internal property so that it can be used as the
  * binding field when attaching sub-recordsets.
+ *
+ * @property SwatDBTestProduct $product
  */
 class SwatDBTestNote extends SwatDBDataObject
 {

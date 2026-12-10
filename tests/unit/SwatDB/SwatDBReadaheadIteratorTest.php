@@ -118,6 +118,6 @@ class SwatDBReadaheadIteratorTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        new SwatDBReadaheadIterator('nope');
+        new SwatDBReadaheadIterator('nope'); // @phpstan-ignore argument.type
     }
 }

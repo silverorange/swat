@@ -2,6 +2,8 @@
 
 /**
  * Indexed recordset wrapper of {@link SwatDBTestNote} objects.
+ *
+ * @extends SwatDBRecordsetWrapper<SwatDBTestNote>
  */
 class SwatDBTestNoteWrapper extends SwatDBRecordsetWrapper
 {

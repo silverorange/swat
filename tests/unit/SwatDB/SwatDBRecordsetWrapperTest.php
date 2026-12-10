@@ -446,7 +446,7 @@ class SwatDBRecordsetWrapperTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new SwatDBTestProductWrapper())->setOptions(1);
+        (new SwatDBTestProductWrapper())->setOptions(1); // @phpstan-ignore argument.type
     }
 
     // }}}
@@ -553,7 +553,7 @@ class SwatDBRecordsetWrapperTest extends TestCase
     {
         $this->expectException(SwatInvalidTypeException::class);
 
-        (new SwatDBTestProductWrapper())->load(1);
+        (new SwatDBTestProductWrapper())->load(1); // @phpstan-ignore argument.type
     }
 
     #[Test]
