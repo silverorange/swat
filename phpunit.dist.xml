@@ -8,7 +8,10 @@
     <php>
         <!-- Matches compose.yaml. A real environment variable takes precedence,
              or copy this file to phpunit.xml to override locally. -->
-        <env name="SWATDB_TEST_DSN" value="pgsql://postgres:postgres@127.0.0.1:5432/swatdb_test" />
+        <env
+            name="SWATDB_TEST_DSN"
+            value="pgsql://postgres:postgres@127.0.0.1:5432/swatdb_test"
+        />
     </php>
     <testsuites>
         <testsuite name="Unit">
