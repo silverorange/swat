@@ -21,6 +21,16 @@ abstract class SwatUIObject extends SwatObject
     public $parent;
 
     /**
+     * A unique id for this UI object, or null.
+     *
+     * Not all UI objects are required to have an id. Subclasses that use ids
+     * may redeclare this property with their own documentation or default.
+     *
+     * @var string|null
+     */
+    public $id;
+
+    /**
      * Visible.
      *
      * Whether this UI object is displayed. All UI objects should respect this.

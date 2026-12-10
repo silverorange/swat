@@ -635,7 +635,11 @@ class SwatTileView extends SwatView
     public function copy($id_suffix = '')
     {
         $copy = parent::copy($id_suffix);
-        $copy->children_by_id = [];
+
+        // SwatTileView has no children_by_id property and nothing reads one,
+        // so this only created an unused dynamic property. It is likely a
+        // leftover from SwatContainer::copy().
+        // $copy->children_by_id = [];
 
         if ($this->tile !== null) {
             $copy_tile = $this->tile->copy($id_suffix);

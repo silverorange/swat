@@ -431,9 +431,12 @@ class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
             $copy_clone = $clone->copy($id_suffix);
             $copy_clone->parent = $copy;
             $copy->clones[$replicator_id] = $copy_clone;
-            if ($copy_clone->id !== null) {
-                $copy->children_by_id[$copy_clone->id] = $copy_clone;
-            }
+            // SwatInputCell has no children_by_id property and nothing reads
+            // one, so this only created an unused dynamic property. It is
+            // likely a leftover from SwatContainer::copy().
+            // if ($copy_clone->id !== null) {
+            //     $copy->children_by_id[$copy_clone->id] = $copy_clone;
+            // }
 
             $clone->widgets[$replicator_id] = [];
             $clone->widgets[$replicator_id][$copy_clone->id] = $copy_clone;
