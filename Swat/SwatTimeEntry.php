@@ -184,7 +184,7 @@ class SwatTimeEntry extends SwatInputControl implements SwatState
         echo '<span class="swat-time-entry-span">';
 
         if ($this->display_parts & self::HOUR) {
-            $hour_flydown = $this->getCompositeWidget('hour_flydown');
+            $hour_flydown = $this->getCompositeWidget('hour_flydown', SwatFlydown::class);
             if ($hour_flydown->value === null && $this->value !== null) {
                 // work around a bug in PEAR::Date that returns hour as a string
                 $hour = intval($this->value->getHour());
@@ -211,7 +211,7 @@ class SwatTimeEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::MINUTE) {
-            $minute_flydown = $this->getCompositeWidget('minute_flydown');
+            $minute_flydown = $this->getCompositeWidget('minute_flydown', SwatFlydown::class);
             if ($minute_flydown->value === null && $this->value !== null) {
                 // work around a bug in PEAR::Date that returns minutes as a
                 // 2-character string
@@ -226,7 +226,7 @@ class SwatTimeEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::SECOND) {
-            $second_flydown = $this->getCompositeWidget('second_flydown');
+            $second_flydown = $this->getCompositeWidget('second_flydown', SwatFlydown::class);
             if ($second_flydown->value === null && $this->value !== null) {
                 $second_flydown->value = $this->value->getSecond();
             }
@@ -235,7 +235,7 @@ class SwatTimeEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::HOUR && $this->twelve_hour) {
-            $am_pm_flydown = $this->getCompositeWidget('am_pm_flydown');
+            $am_pm_flydown = $this->getCompositeWidget('am_pm_flydown', SwatFlydown::class);
             if ($am_pm_flydown->value === null && $this->value !== null) {
                 $am_pm_flydown->value
                     = $this->value->getHour() < 12 ? 'am' : 'pm';
@@ -273,7 +273,7 @@ class SwatTimeEntry extends SwatInputControl implements SwatState
         $any_empty = false;
 
         if ($this->display_parts & self::HOUR) {
-            $hour_flydown = $this->getCompositeWidget('hour_flydown');
+            $hour_flydown = $this->getCompositeWidget('hour_flydown', SwatFlydown::class);
             $hour = $hour_flydown->value;
             if ($hour === null) {
                 if ($this->required_parts & self::HOUR) {
@@ -286,7 +286,7 @@ class SwatTimeEntry extends SwatInputControl implements SwatState
             }
 
             if ($this->twelve_hour) {
-                $am_pm_flydown = $this->getCompositeWidget('am_pm_flydown');
+                $am_pm_flydown = $this->getCompositeWidget('am_pm_flydown', SwatFlydown::class);
                 $am_pm = $am_pm_flydown->value;
                 if ($am_pm === null) {
                     if ($this->required_parts & self::HOUR) {
@@ -309,7 +309,7 @@ class SwatTimeEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::MINUTE) {
-            $minute_flydown = $this->getCompositeWidget('minute_flydown');
+            $minute_flydown = $this->getCompositeWidget('minute_flydown', SwatFlydown::class);
             $minute = $minute_flydown->value;
             if ($minute === null) {
                 if ($this->required_parts & self::MINUTE) {
@@ -323,7 +323,7 @@ class SwatTimeEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::SECOND) {
-            $second_flydown = $this->getCompositeWidget('second_flydown');
+            $second_flydown = $this->getCompositeWidget('second_flydown', SwatFlydown::class);
             $second = $second_flydown->value;
             if ($second === null) {
                 if ($this->required_parts & self::SECOND) {
@@ -445,7 +445,7 @@ class SwatTimeEntry extends SwatInputControl implements SwatState
         );
 
         if ($this->display_parts & self::HOUR) {
-            $hour_flydown = $this->getCompositeWidget('hour_flydown');
+            $hour_flydown = $this->getCompositeWidget('hour_flydown', SwatFlydown::class);
 
             $lookup_hours = [];
             foreach ($hour_flydown->options as $key => $option) {
@@ -464,7 +464,7 @@ class SwatTimeEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::MINUTE) {
-            $minute_flydown = $this->getCompositeWidget('minute_flydown');
+            $minute_flydown = $this->getCompositeWidget('minute_flydown', SwatFlydown::class);
 
             $lookup_minutes = [];
             foreach ($minute_flydown->options as $key => $option) {
@@ -483,7 +483,7 @@ class SwatTimeEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::SECOND) {
-            $second_flydown = $this->getCompositeWidget('second_flydown');
+            $second_flydown = $this->getCompositeWidget('second_flydown', SwatFlydown::class);
 
             $lookup_seconds = [];
             foreach ($second_flydown->options as $key => $option) {

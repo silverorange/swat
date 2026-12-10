@@ -77,8 +77,8 @@ class SwatTimeZoneEntry extends SwatInputControl implements SwatState
 
         parent::display();
 
-        $areas_flydown = $this->getCompositeWidget('areas_flydown');
-        $regions_flydown = $this->getCompositeWidget('regions_flydown');
+        $areas_flydown = $this->getCompositeWidget('areas_flydown', SwatFlydown::class);
+        $regions_flydown = $this->getCompositeWidget('regions_flydown', SwatCascadeFlydown::class);
 
         $div_tag = new SwatHtmlTag('div');
         $div_tag->id = $this->id;
@@ -105,8 +105,8 @@ class SwatTimeZoneEntry extends SwatInputControl implements SwatState
     {
         parent::process();
 
-        $areas_flydown = $this->getCompositeWidget('areas_flydown');
-        $regions_flydown = $this->getCompositeWidget('regions_flydown');
+        $areas_flydown = $this->getCompositeWidget('areas_flydown', SwatFlydown::class);
+        $regions_flydown = $this->getCompositeWidget('regions_flydown', SwatCascadeFlydown::class);
 
         if ($areas_flydown->value === 'UTC') {
             $this->value = 'UTC';
@@ -187,9 +187,13 @@ class SwatTimeZoneEntry extends SwatInputControl implements SwatState
 
         $regions_flydown = new SwatCascadeFlydown($this->id . '_regions');
         $regions_flydown->show_blank = true;
-        $regions_flydown->blank_value = null;
+        // The blank_value and width properties do not exist on
+        // SwatCascadeFlydown (or its parents) and are not read anywhere, so
+        // these assignments had no effect. They are likely leftovers from an
+        // earlier iteration of this widget.
+        // $regions_flydown->blank_value = null;
+        // $regions_flydown->width = '15em';
         $regions_flydown->cascade_from = $areas_flydown;
-        $regions_flydown->width = '15em';
         $this->addCompositeWidget($regions_flydown, 'regions_flydown');
     }
 
@@ -199,8 +203,7 @@ class SwatTimeZoneEntry extends SwatInputControl implements SwatState
      * Filters the full list of areas down to a select list and returns a
      * tree-structured array of areas, regions, and subregions.
      *
-     * @param array area_whitelist an array of valid area names
-     * @param mixed $area_whitelist
+     * @param array $area_whitelist an array of valid area names
      *
      * @return array a tree-structured array of areas regions and subregions
      *               inside the specified whitelist of areas

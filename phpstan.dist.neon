@@ -6,6 +6,8 @@ parameters:
     - SwatDB
     - SwatI18N
     - tests
+  universalObjectCratesClasses:
+    - SwatHtmlTag
   editorUrl: '%%relfile%%:%%line%%'
   editorUrlTitle: '%%relfile%%:%%line%%'
   errorFormat: table

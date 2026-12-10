@@ -272,7 +272,7 @@ abstract class SwatUIObject extends SwatObject
      *                          the original and copy are displayed during the
      *                          same request.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
+     * @return static a deep copy of the UI tree starting with this UI
      *                      object. The returned UI object does not have a
      *                      parent and can be inserted into another UI tree.
      */

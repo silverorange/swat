@@ -961,7 +961,7 @@ class SwatI18NLocale extends SwatObject
      * thousands separator character specified by the format object.
      *
      * @param float $value the value to format
-     * @param SwatI18NNumberFormat the number format to use
+     * @param SwatI18NNumberFormat $format the number format to use
      *
      * @return string the grouped integer part of the value
      */

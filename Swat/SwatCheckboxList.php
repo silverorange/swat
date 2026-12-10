@@ -163,7 +163,7 @@ class SwatCheckboxList extends SwatOptionControl implements SwatState
         }
 
         // Show the check all if more than one checkable item is displayed.
-        $check_all = $this->getCompositeWidget('check_all');
+        $check_all = $this->getCompositeWidget('check_all', SwatCheckAll::class);
         $check_all->visible = $this->show_check_all && count($options) > 1;
         $check_all->display();
 
@@ -344,7 +344,7 @@ class SwatCheckboxList extends SwatOptionControl implements SwatState
         );
 
         // set check-all controller if it is visible
-        $check_all = $this->getCompositeWidget('check_all');
+        $check_all = $this->getCompositeWidget('check_all', SwatCheckAll::class);
         if ($check_all->visible) {
             $javascript .= sprintf(
                 "\n%s_obj.setController(%s_obj);",

@@ -89,7 +89,7 @@ class SwatNoteBook extends SwatWidget implements SwatUIParent
      * Note: This is the only way to add a SwatNoteBookChild that is not a
      *       SwatNoteBookPage.
      *
-     * @param SwatNoteBookChild $child the notebook child to add
+     * @param SwatObject&SwatNoteBookChild $child the notebook child to add
      *
      * @throws SwatInvalidClassException if the given object is not an instance
      *                                   of SwatNoteBookChild
@@ -455,7 +455,7 @@ class SwatNoteBook extends SwatWidget implements SwatUIParent
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
+     * @return static a deep copy of the UI tree starting with this UI
      *                      object
      *
      * @see SwatUIObject::copy()

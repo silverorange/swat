@@ -43,7 +43,7 @@ class SwatDataTreeNode extends SwatTreeNode
      *                                      integer.
      * @param string          $title        the title of the node
      * @param string          $content_type optional content-type
-     * @param mixed           $sensitive
+     * @param bool            $sensitive    whether or not the node is sensitive
      */
     public function __construct(
         int|string|null $value,
