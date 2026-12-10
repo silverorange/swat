@@ -225,18 +225,6 @@ abstract class SwatWidget extends SwatUIObject
     }
 
     /**
-     * Displays the HTML head entries for this widget.
-     *
-     * Each entry is displayed on its own line. This method should
-     * be called inside the <head /> element of the layout.
-     */
-    public function displayHtmlHeadEntries()
-    {
-        $set = $this->getHtmlHeadEntrySet();
-        $set->display();
-    }
-
-    /**
      * Gets the SwatHtmlHeadEntry objects needed by this widget.
      *
      * If this widget has not been displayed, an empty set is returned to

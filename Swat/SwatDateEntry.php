@@ -348,7 +348,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
         } else {
             try {
                 $date = new SwatDate();
-                if ($date->setDate($year, $month, $day) === false) {
+                if ($date->setDate((int) $year, (int) $month, (int) $day) === false) {
                     throw new SwatException('Invalid date.');
                 }
 

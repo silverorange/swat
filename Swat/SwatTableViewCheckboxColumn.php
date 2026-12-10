@@ -211,11 +211,14 @@ class SwatTableViewCheckboxColumn extends SwatTableViewColumn
     /**
      * Whether or not the extended-check-all check-box was checked.
      *
-     * return @boolean Whether or not the extended-checkbox was checked
+     * @return bool Whether or not the extended-checkbox was checked
+     *
+     * @deprecated use {@link SwatTableViewCheckboxColumn::isExtendedCheckAllSelected()}
+     *             instead. This method called a method that does not exist.
      */
     public function extendedCheckAllSelected()
     {
-        return $this->check_all->extendedSelected();
+        return $this->isExtendedCheckAllSelected();
     }
 
     private function createEmbeddedWidgets()

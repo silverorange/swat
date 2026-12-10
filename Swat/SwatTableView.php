@@ -327,7 +327,10 @@ class SwatTableView extends SwatView
 
         // this is part of the old selection API
         if ($this->hasColumn('checkbox')) {
-            $items = $this->getColumn('checkbox');
+            $items = $this->getColumn(
+                'checkbox',
+                SwatTableViewCheckboxColumn::class,
+            );
             $this->checked_items = $items->getItems();
         }
     }
@@ -1326,14 +1329,22 @@ class SwatTableView extends SwatView
     /**
      * Gets a column in this table-view by the column's id.
      *
-     * @param string $id the id of the column to get
+     * @template T of SwatTableViewColumn
      *
-     * @return SwatTableViewColumn the requested column
+     * @param string          $id    the id of the column to get
+     * @param class-string<T> $class optional. The class the column is expected
+     *                               to be an instance of. This lets callers
+     *                               use properties and methods of the
+     *                               specific column class.
+     *
+     * @return T the requested column
      *
      * @throws SwatWidgetNotFoundException if no column with the specified id
      *                                     exists in this table-view
+     * @throws SwatInvalidClassException   if the column is not an instance of
+     *                                     <i>$class</i>
      */
-    public function getColumn($id)
+    public function getColumn($id, $class = SwatTableViewColumn::class)
     {
         if (!array_key_exists($id, $this->columns_by_id)) {
             throw new SwatWidgetNotFoundException(
@@ -1341,7 +1352,21 @@ class SwatTableView extends SwatView
             );
         }
 
-        return $this->columns_by_id[$id];
+        $column = $this->columns_by_id[$id];
+
+        if (!$column instanceof $class) {
+            throw new SwatInvalidClassException(
+                sprintf(
+                    "Column with an id of '%s' is not an instance of %s.",
+                    $id,
+                    $class,
+                ),
+                0,
+                $column,
+            );
+        }
+
+        return $column;
     }
 
     /**
