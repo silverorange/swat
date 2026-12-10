@@ -46,6 +46,16 @@ class SwatReplicableNoteBookPage extends SwatReplicableContainer implements Swat
 
         foreach ($this->children as $child_widget) {
             $page = $this->remove($child_widget);
+
+            if (!$page instanceof SwatNoteBookPage) {
+                throw new SwatInvalidClassException(
+                    'Only SwatNoteBookPage objects may be added to the '
+                        . 'notebook of a replicable notebook page.',
+                    0,
+                    $page,
+                );
+            }
+
             $note_book->addPage($page);
         }
 
