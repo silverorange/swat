@@ -93,9 +93,11 @@ abstract class SwatOptionControl extends SwatInputControl
      *                                       this method call is ignored and the
      *                                       <i>$title</i> parameter may be used to
      *                                       specify option metadata.
-     * @param array|string     $title        optional. Either a string containing the
-     *                                       title of the added option, or an array
-     *                                       containing metadata for the SwatOption
+     * @param array|int|string $title        optional. Either a string (or an
+     *                                       integer, displayed as its string
+     *                                       value) containing the title of the
+     *                                       added option, or an array containing
+     *                                       metadata for the SwatOption
      *                                       specified in the <i>$value</i> parameter.
      * @param string           $content_type optional. The content type of the title. If
      *                                       not specified, defaults to 'text/plain'.
