@@ -5,6 +5,10 @@
  *
  * @copyright 2006-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @template TParent of SwatUIObject = SwatUIObject
+ *
+ * @extends SwatUIObject<TParent>
  */
 abstract class SwatCellRendererContainer extends SwatUIObject implements SwatUIParent
 {
@@ -94,8 +98,7 @@ abstract class SwatCellRendererContainer extends SwatUIObject implements SwatUIP
     /**
      * Gets a cell renderer of this container by its unique identifier.
      *
-     * @param string the unique identifier of the cell renderer to get
-     * @param mixed $renderer_id
+     * @param string $renderer_id the unique identifier of the cell renderer to get
      *
      * @return SwatCellRenderer the cell renderer of this container with the
      *                          provided unique identifier
@@ -213,10 +216,12 @@ abstract class SwatCellRendererContainer extends SwatUIObject implements SwatUIP
     /**
      * Gets the first descendant UI-object of a specific class.
      *
-     * @param string $class_name class name to look for
+     * @template T of object
      *
-     * @return SwatUIObject the first descendant UI-object or null if no
-     *                      matching descendant is found
+     * @param class-string<T> $class_name class name to look for
+     *
+     * @return T|null the first descendant UI-object or null if no
+     *                matching descendant is found
      *
      * @see SwatUIParent::getFirstDescendant()
      */
@@ -351,8 +356,8 @@ abstract class SwatCellRendererContainer extends SwatUIObject implements SwatUIP
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
-     *                      object
+     * @return static a deep copy of the UI tree starting with this UI
+     *                object
      *
      * @see SwatUIObject::copy()
      */

@@ -22,6 +22,15 @@ class SwatTileViewGroup extends SwatTile
     public $id;
 
     /**
+     * The tile view this group belongs to.
+     *
+     * Set by {@link SwatTileView::appendGroup()}.
+     *
+     * @var SwatTileView
+     */
+    public $view;
+
+    /**
      * The field of the table model to group rows by.
      *
      * @var string

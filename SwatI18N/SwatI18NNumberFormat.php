@@ -51,8 +51,8 @@ class SwatI18NNumberFormat extends SwatObject
      * @param array $format the format information with which to override thss
      *                      format
      *
-     * @return SwatI18NNumberFormat a copy of this number format with the
-     *                              specified properties set to the new values
+     * @return static a copy of this number format with the specified
+     *                properties set to the new values
      *
      * @throws SwatException if any of the array keys do not match a formatting
      *                       property of this property

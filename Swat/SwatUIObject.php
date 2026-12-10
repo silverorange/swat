@@ -8,15 +8,27 @@
  *
  * @copyright 2006-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @template TParent of SwatUIObject = SwatUIObject
  */
 abstract class SwatUIObject extends SwatObject
 {
     /**
      * The object which contains this object.
      *
-     * @var SwatUIObject
+     * @var TParent|null
      */
     public $parent;
+
+    /**
+     * A unique id for this UI object, or null.
+     *
+     * Not all UI objects are required to have an id. Subclasses that use ids
+     * may redeclare this property with their own documentation or default.
+     *
+     * @var string|null
+     */
+    public $id;
 
     /**
      * Visible.
@@ -163,10 +175,12 @@ abstract class SwatUIObject extends SwatObject
      * Retrieves the first ancestor object in the parent path that is a
      * descendant of the specified class name.
      *
-     * @param string $class_name class name to look for
+     * @template T of object
      *
-     * @return mixed the first ancestor object or null if no matching ancestor
-     *               is found
+     * @param class-string<T> $class_name class name to look for
+     *
+     * @return T|null the first ancestor object or null if no matching
+     *                ancestor is found
      *
      * @see SwatUIParent::getFirstDescendant()
      */
@@ -272,9 +286,9 @@ abstract class SwatUIObject extends SwatObject
      *                          the original and copy are displayed during the
      *                          same request.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
-     *                      object. The returned UI object does not have a
-     *                      parent and can be inserted into another UI tree.
+     * @return static a deep copy of the UI tree starting with this UI
+     *                object. The returned UI object does not have a
+     *                parent and can be inserted into another UI tree.
      */
     public function copy($id_suffix = '')
     {

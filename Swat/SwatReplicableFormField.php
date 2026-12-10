@@ -38,7 +38,7 @@ class SwatReplicableFormField extends SwatReplicableContainer
         parent::init();
 
         foreach ($this->replicators as $id => $title) {
-            $field = $this->getWidget($prototype_id, $id);
+            $field = $this->getWidget($prototype_id, $id, SwatFormField::class);
             $field->title = $title;
         }
     }

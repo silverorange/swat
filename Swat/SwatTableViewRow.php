@@ -5,6 +5,8 @@
  *
  * @copyright 2005-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @extends SwatUIObject<SwatTableView>
  */
 abstract class SwatTableViewRow extends SwatUIObject
 {
@@ -18,7 +20,7 @@ abstract class SwatTableViewRow extends SwatUIObject
     /**
      * Unique identifier of this row.
      *
-     * @param string
+     * @var string
      */
     public $id;
 
@@ -180,8 +182,8 @@ abstract class SwatTableViewRow extends SwatUIObject
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
-     *                      object
+     * @return static a deep copy of the UI tree starting with this UI
+     *                object
      *
      * @see SwatUIObject::copy()
      */

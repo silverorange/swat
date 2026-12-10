@@ -12,6 +12,8 @@
  *
  * @copyright 2004-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @extends SwatCellRendererContainer<SwatTableView>
  */
 class SwatTableViewColumn extends SwatCellRendererContainer
 {
@@ -89,7 +91,7 @@ class SwatTableViewColumn extends SwatCellRendererContainer
      * If this column's view has a {@link SwatTableViewInputRow} then this
      * column can contain one input cell for the input row.
      *
-     * @var array
+     * @var SwatInputCell|null
      *
      * @see SwatTableViewColumn::setInputCell()
      * @see SwatTableViewColumn::getInputCell()
@@ -137,7 +139,7 @@ class SwatTableViewColumn extends SwatCellRendererContainer
         // add the input cell to this column's view's input row
         if ($this->input_cell !== null) {
             $input_row = $this->parent->getFirstRowByClass(
-                'SwatTableViewInputRow',
+                SwatTableViewInputRow::class,
             );
             if ($input_row === null) {
                 throw new SwatException(
@@ -355,7 +357,8 @@ class SwatTableViewColumn extends SwatCellRendererContainer
      *
      * @param SwatCellRenderer $child the reference to the child object to add
      *
-     * @throws SwatException, SwatInvalidClassException
+     * @throws SwatException
+     * @throws SwatInvalidClassException
      *
      * @see SwatUIParent::addChild()
      */
@@ -452,10 +455,12 @@ class SwatTableViewColumn extends SwatCellRendererContainer
     /**
      * Gets the first descendant UI-object of a specific class.
      *
-     * @param string $class_name class name to look for
+     * @template T of object
      *
-     * @return SwatUIObject the first descendant UI-object or null if no
-     *                      matching descendant is found
+     * @param class-string<T> $class_name class name to look for
+     *
+     * @return T|null the first descendant UI-object or null if no
+     *                matching descendant is found
      *
      * @see SwatUIParent::getFirstDescendant()
      */
@@ -589,8 +594,8 @@ class SwatTableViewColumn extends SwatCellRendererContainer
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
-     *                      object
+     * @return static a deep copy of the UI tree starting with this UI
+     *                object
      *
      * @see SwatUIObject::copy()
      */

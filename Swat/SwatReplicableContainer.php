@@ -111,18 +111,43 @@ class SwatReplicableContainer extends SwatDisplayableContainer implements SwatRe
     /**
      * Retrives a reference to a replicated widget.
      *
-     * @param string $widget_id     the unique id of the original widget
-     * @param string $replicator_id the replicator id of the replicated widget
+     * @template T of SwatWidget
      *
-     * @return SwatWidget a reference to the replicated widget, or null if the
-     *                    widget is not found
+     * @param string          $widget_id     the unique id of the original widget
+     * @param string          $replicator_id the replicator id of the replicated widget
+     * @param class-string<T> $class         optional. The class the replicated
+     *                                       widget is expected to be an
+     *                                       instance of. This lets callers use
+     *                                       properties and methods of the
+     *                                       specific widget class.
+     *
+     * @return T|null a reference to the replicated widget, or null if the
+     *                widget is not found
+     *
+     * @throws SwatInvalidClassException if the replicated widget is not an
+     *                                   instance of <i>$class</i>
      */
-    public function getWidget($widget_id, $replicator_id)
-    {
+    public function getWidget(
+        $widget_id,
+        $replicator_id,
+        $class = SwatWidget::class,
+    ) {
         $widget = null;
 
         if (isset($this->widgets[$replicator_id][$widget_id])) {
             $widget = $this->widgets[$replicator_id][$widget_id];
+        }
+
+        if ($widget !== null && !($widget instanceof $class)) {
+            throw new SwatInvalidClassException(
+                sprintf(
+                    "Replicated widget '%s' is not an instance of %s.",
+                    $widget_id,
+                    $class,
+                ),
+                0,
+                $widget,
+            );
         }
 
         return $widget;

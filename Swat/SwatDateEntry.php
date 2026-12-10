@@ -185,7 +185,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
 
         foreach ($this->getDatePartOrder() as $datepart) {
             if ($datepart == 'd' && $this->display_parts & self::DAY) {
-                $day_flydown = $this->getCompositeWidget('day_flydown');
+                $day_flydown = $this->getCompositeWidget('day_flydown', SwatFlydown::class);
 
                 if ($day_flydown->value === null && $this->value !== null) {
                     $day_flydown->value = $this->value->getDay();
@@ -193,7 +193,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
 
                 $day_flydown->display();
             } elseif ($datepart == 'm' && $this->display_parts & self::MONTH) {
-                $month_flydown = $this->getCompositeWidget('month_flydown');
+                $month_flydown = $this->getCompositeWidget('month_flydown', SwatFlydown::class);
 
                 if ($month_flydown->value === null && $this->value !== null) {
                     $month_flydown->value = $this->value->getMonth();
@@ -201,7 +201,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
 
                 $month_flydown->display();
             } elseif ($datepart == 'y' && $this->display_parts & self::YEAR) {
-                $year_flydown = $this->getCompositeWidget('year_flydown');
+                $year_flydown = $this->getCompositeWidget('year_flydown', SwatFlydown::class);
 
                 if ($year_flydown->value === null && $this->value !== null) {
                     $year_flydown->value = $this->value->getYear();
@@ -214,12 +214,12 @@ class SwatDateEntry extends SwatInputControl implements SwatState
         echo '</span>';
 
         if ($this->display_parts & self::CALENDAR) {
-            $calendar = $this->getCompositeWidget('calendar');
+            $calendar = $this->getCompositeWidget('calendar', SwatCalendar::class);
             $calendar->display();
         }
 
         if ($this->display_parts & self::TIME) {
-            $time_entry = $this->getCompositeWidget('time_entry');
+            $time_entry = $this->getCompositeWidget('time_entry', SwatTimeEntry::class);
 
             // if we aren't using the current date then we won't use the
             // current time
@@ -266,7 +266,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
         $any_empty = false;
 
         if ($this->display_parts & self::YEAR) {
-            $year_flydown = $this->getCompositeWidget('year_flydown');
+            $year_flydown = $this->getCompositeWidget('year_flydown', SwatFlydown::class);
             $year = $year_flydown->value;
             if ($year === null) {
                 if ($this->required_parts & self::YEAR) {
@@ -282,7 +282,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::MONTH) {
-            $month_flydown = $this->getCompositeWidget('month_flydown');
+            $month_flydown = $this->getCompositeWidget('month_flydown', SwatFlydown::class);
             $month = $month_flydown->value;
             if ($month === null) {
                 if ($this->required_parts & self::MONTH) {
@@ -296,7 +296,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::DAY) {
-            $day_flydown = $this->getCompositeWidget('day_flydown');
+            $day_flydown = $this->getCompositeWidget('day_flydown', SwatFlydown::class);
             $day = $day_flydown->value;
             if ($day === null) {
                 if ($this->required_parts & self::DAY) {
@@ -310,7 +310,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::TIME) {
-            $time_entry = $this->getCompositeWidget('time_entry');
+            $time_entry = $this->getCompositeWidget('time_entry', SwatTimeEntry::class);
             if ($time_entry->value === null) {
                 if ($this->required_parts & self::TIME) {
                     $any_empty = true;
@@ -348,7 +348,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
         } else {
             try {
                 $date = new SwatDate();
-                if ($date->setDate($year, $month, $day) === false) {
+                if ($date->setDate((int) $year, (int) $month, (int) $day) === false) {
                     throw new SwatException('Invalid date.');
                 }
 
@@ -428,7 +428,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
         );
 
         if ($this->display_parts & self::DAY) {
-            $day_flydown = $this->getCompositeWidget('day_flydown');
+            $day_flydown = $this->getCompositeWidget('day_flydown', SwatFlydown::class);
 
             $lookup_days = [];
             foreach ($day_flydown->options as $key => $option) {
@@ -447,7 +447,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::MONTH) {
-            $month_flydown = $this->getCompositeWidget('month_flydown');
+            $month_flydown = $this->getCompositeWidget('month_flydown', SwatFlydown::class);
 
             $lookup_months = [];
             foreach ($month_flydown->options as $key => $option) {
@@ -466,7 +466,7 @@ class SwatDateEntry extends SwatInputControl implements SwatState
         }
 
         if ($this->display_parts & self::YEAR) {
-            $year_flydown = $this->getCompositeWidget('year_flydown');
+            $year_flydown = $this->getCompositeWidget('year_flydown', SwatFlydown::class);
 
             $lookup_years = [];
             foreach ($year_flydown->options as $key => $option) {

@@ -48,7 +48,7 @@ class SwatRating extends SwatInputControl
     {
         parent::init();
 
-        $flydown = $this->getCompositeWidget('flydown');
+        $flydown = $this->getCompositeWidget('flydown', SwatFlydown::class);
         $flydown->addOptionsByArray($this->getRatings());
     }
 
@@ -59,7 +59,7 @@ class SwatRating extends SwatInputControl
     {
         parent::process();
 
-        $flydown = $this->getCompositeWidget('flydown');
+        $flydown = $this->getCompositeWidget('flydown', SwatFlydown::class);
         if ($flydown->value == '') {
             $this->value = null;
         } else {
@@ -78,7 +78,7 @@ class SwatRating extends SwatInputControl
             return;
         }
 
-        $flydown = $this->getCompositeWidget('flydown');
+        $flydown = $this->getCompositeWidget('flydown', SwatFlydown::class);
         $flydown->value = (string) $this->value;
 
         $div = new SwatHtmlTag('div');

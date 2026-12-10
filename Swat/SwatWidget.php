@@ -29,6 +29,10 @@
  *
  * @copyright 2004-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @template TParent of SwatUIObject = SwatUIObject
+ *
+ * @extends SwatUIObject<TParent>
  */
 abstract class SwatWidget extends SwatUIObject
 {
@@ -221,18 +225,6 @@ abstract class SwatWidget extends SwatUIObject
     }
 
     /**
-     * Displays the HTML head entries for this widget.
-     *
-     * Each entry is displayed on its own line. This method should
-     * be called inside the <head /> element of the layout.
-     */
-    public function displayHtmlHeadEntries()
-    {
-        $set = $this->getHtmlHeadEntrySet();
-        $set->display();
-    }
-
-    /**
      * Gets the SwatHtmlHeadEntry objects needed by this widget.
      *
      * If this widget has not been displayed, an empty set is returned to
@@ -413,9 +405,9 @@ abstract class SwatWidget extends SwatUIObject
      */
     public function replaceWithContainer(?SwatContainer $container = null)
     {
-        if ($this->parent === null) {
+        if (!$this->parent instanceof SwatContainer) {
             throw new SwatException(
-                'Widget does not have a parent, unable '
+                'Widget does not have a container as a parent, unable '
                     . 'to replace this widget with a container.',
             );
         }
@@ -437,8 +429,8 @@ abstract class SwatWidget extends SwatUIObject
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
-     *                      object
+     * @return static a deep copy of the UI tree starting with this UI
+     *                object
      *
      * @see SwatUIObject::copy()
      */
@@ -564,15 +556,25 @@ abstract class SwatWidget extends SwatUIObject
      * This method ensures composite widgets are created before trying to
      * retrieve the specified widget.
      *
-     * @param string $key the key of the composite widget to get
+     * @template T of SwatWidget
      *
-     * @return SwatWidget the specified composite widget
+     * @param string          $key   the key of the composite widget to get
+     * @param class-string<T> $class optional. The class the composite widget
+     *                               is expected to be an instance of. This
+     *                               lets callers use properties and methods
+     *                               of the specific widget class.
+     *
+     * @return T the specified composite widget
      *
      * @throws SwatWidgetNotFoundException if no composite widget with the
      *                                     specified key exists in this widget
+     * @throws SwatInvalidClassException   if the composite widget is not an
+     *                                     instance of <i>$class</i>
      */
-    final protected function getCompositeWidget($key)
-    {
+    final protected function getCompositeWidget(
+        $key,
+        $class = SwatWidget::class,
+    ) {
         $this->confirmCompositeWidgets();
 
         if (!array_key_exists($key, $this->composite_widgets)) {
@@ -588,7 +590,23 @@ abstract class SwatWidget extends SwatUIObject
             );
         }
 
-        return $this->composite_widgets[$key];
+        $widget = $this->composite_widgets[$key];
+
+        if (!$widget instanceof $class) {
+            throw new SwatInvalidClassException(
+                sprintf(
+                    "Composite widget with key of '%s' in %s is not an "
+                        . 'instance of %s.',
+                    $key,
+                    get_class($this),
+                    $class,
+                ),
+                0,
+                $widget,
+            );
+        }
+
+        return $widget;
     }
 
     /**

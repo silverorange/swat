@@ -48,7 +48,7 @@ class SwatCheckboxTree extends SwatCheckboxList implements SwatState
     /**
      * A label tag used for displaying tree nodes.
      *
-     * @var SwatHtmltag
+     * @var SwatHtmlTag
      *
      * @see SwatCheckboxTree::displayNode()
      */
@@ -57,7 +57,7 @@ class SwatCheckboxTree extends SwatCheckboxList implements SwatState
     /**
      * An input tag used for displaying tree nodes.
      *
-     * @var SwatHtmltag
+     * @var SwatHtmlTag
      *
      * @see SwatCheckboxTree::displayNode()
      */
@@ -127,7 +127,7 @@ class SwatCheckboxTree extends SwatCheckboxList implements SwatState
 
         // Only display the check-all widget if more than one checkable item is
         // displayed.
-        $check_all = $this->getCompositeWidget('check_all');
+        $check_all = $this->getCompositeWidget('check_all', SwatCheckAll::class);
         $check_all->visible = $num_nodes > 1 && $this->show_check_all;
         $check_all->display();
 

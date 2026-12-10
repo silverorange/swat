@@ -186,8 +186,8 @@ class SwatTileView extends SwatView
             $this->init();
         }
 
-        if ($this->getFirstAncestor('SwatForm') !== null) {
-            $this->getCompositeWidget('check_all')->process();
+        if ($this->getFirstAncestor(SwatForm::class) !== null) {
+            $this->getCompositeWidget('check_all', SwatCheckAll::class)->process();
         }
 
         $this->processed = true;
@@ -204,7 +204,7 @@ class SwatTileView extends SwatView
      */
     public function isExtendedCheckAllSelected()
     {
-        $check_all = $this->getCompositeWidget('check_all');
+        $check_all = $this->getCompositeWidget('check_all', SwatCheckAll::class);
 
         return $check_all->isExtendedSelected();
     }
@@ -249,7 +249,7 @@ class SwatTileView extends SwatView
         $this->displayTiles();
 
         if ($this->showCheckAll()) {
-            $check_all = $this->getCompositeWidget('check_all');
+            $check_all = $this->getCompositeWidget('check_all', SwatCheckAll::class);
 
             if ($this->check_all_title !== null) {
                 $check_all->title = $this->check_all_title;
@@ -478,10 +478,12 @@ class SwatTileView extends SwatView
     /**
      * Gets the first descendant UI-object of a specific class.
      *
-     * @param string $class_name class name to look for
+     * @template T of object
      *
-     * @return SwatUIObject the first descendant UI-object or null if no
-     *                      matching descendant is found
+     * @param class-string<T> $class_name class name to look for
+     *
+     * @return T|null the first descendant UI-object or null if no
+     *                matching descendant is found
      *
      * @see SwatUIParent::getFirstDescendant()
      */
@@ -625,15 +627,19 @@ class SwatTileView extends SwatView
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
-     *                      object
+     * @return static a deep copy of the UI tree starting with this UI
+     *                object
      *
      * @see SwatUIObject::copy()
      */
     public function copy($id_suffix = '')
     {
         $copy = parent::copy($id_suffix);
-        $copy->children_by_id = [];
+
+        // SwatTileView has no children_by_id property and nothing reads one,
+        // so this only created an unused dynamic property. It is likely a
+        // leftover from SwatContainer::copy().
+        // $copy->children_by_id = [];
 
         if ($this->tile !== null) {
             $copy_tile = $this->tile->copy($id_suffix);
@@ -684,7 +690,7 @@ class SwatTileView extends SwatView
         }
 
         if ($this->showCheckAll()) {
-            $check_all = $this->getCompositeWidget('check_all');
+            $check_all = $this->getCompositeWidget('check_all', SwatCheckAll::class);
 
             $renderer = $this->getCheckboxCellRenderer();
             $javascript .= "\n" . $check_all->getInlineJavascript();
@@ -729,7 +735,7 @@ class SwatTileView extends SwatView
     {
         if (
             $this->getCheckboxCellRenderer() === null
-            || $this->getFirstAncestor('SwatForm') === null
+            || $this->getFirstAncestor(SwatForm::class) === null
         ) {
             $show = false;
         } elseif ($this->show_check_all === null && count($this->model) > 1) {
@@ -769,7 +775,7 @@ class SwatTileView extends SwatView
      */
     protected function createCompositeWidgets()
     {
-        if ($this->getFirstAncestor('SwatForm') !== null) {
+        if ($this->getFirstAncestor(SwatForm::class) !== null) {
             $check_all = new SwatCheckAll();
             $this->addCompositeWidget($check_all, 'check_all');
         }

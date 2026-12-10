@@ -108,7 +108,7 @@ class SwatCheckboxEntryList extends SwatCheckboxList
         // displayed.
         if ($this->show_check_all && count($options) > 1) {
             echo '<tfoot><tr><td colspan="2">';
-            $this->getCompositeWidget('check_all')->display();
+            $this->getCompositeWidget('check_all', SwatCheckAll::class)->display();
             echo '</td></tr></tfoot>';
         }
 
@@ -233,7 +233,9 @@ class SwatCheckboxEntryList extends SwatCheckboxList
 
         if ($this->hasEntryWidget($option_value)) {
             $entry = $this->getEntryWidget($option_value)->getFirst();
-            $entry_value = $entry->value;
+            if ($entry instanceof SwatEntry) {
+                $entry_value = $entry->value;
+            }
         }
 
         return $entry_value;
@@ -268,7 +270,10 @@ class SwatCheckboxEntryList extends SwatCheckboxList
             );
         }
 
-        $this->getEntryWidget($option_value)->getFirst()->value = $entry_value;
+        $entry = $this->getEntryWidget($option_value)->getFirst();
+        if ($entry instanceof SwatEntry) {
+            $entry->value = $entry_value;
+        }
     }
 
     /**
@@ -311,7 +316,7 @@ class SwatCheckboxEntryList extends SwatCheckboxList
         if ($this->show_check_all && count($this->getOptions()) > 1) {
             $javascript .= sprintf(
                 "\n%s_obj.setController(%s_obj);",
-                $this->getCompositeWidget('check_all')->id,
+                $this->getCompositeWidget('check_all', SwatCheckAll::class)->id,
                 $this->id,
             );
         }

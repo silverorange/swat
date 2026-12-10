@@ -593,10 +593,12 @@ class SwatWidgetCellRenderer extends SwatCellRenderer implements SwatUIParent, S
      * The descendant UI-objects of a widget cell renderer are cloned widgets,
      * not the prototype widget.
      *
-     * @param string $class_name class name to look for
+     * @template T of object
      *
-     * @return SwatUIObject the first descendant widget or null if no matching
-     *                      descendant is found
+     * @param class-string<T> $class_name class name to look for
+     *
+     * @return T|null the first descendant widget or null if no matching
+     *                descendant is found
      *
      * @see SwatUIParent::getFirstDescendant()
      */
@@ -685,7 +687,7 @@ class SwatWidgetCellRenderer extends SwatCellRenderer implements SwatUIParent, S
     {
         $name = $this->id . '_replicators';
 
-        $widget = $this->getFirstAncestor('SwatWidget');
+        $widget = $this->getFirstAncestor(SwatWidget::class);
         if ($widget->id) {
             $name = $widget->id . '_' . $name;
         }
@@ -700,7 +702,7 @@ class SwatWidgetCellRenderer extends SwatCellRenderer implements SwatUIParent, S
      */
     private function getForm()
     {
-        return $this->getFirstAncestor('SwatForm');
+        return $this->getFirstAncestor(SwatForm::class);
     }
 
     private function getClonedWidget($replicator)

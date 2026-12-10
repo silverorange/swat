@@ -8,6 +8,8 @@
  * @lisence   http://www.gnu.org/copyleft/lesser.html LGPL Lisence 2.1
  *
  * @see       SwatTileView
+ *
+ * @extends SwatCellRendererContainer<SwatTileView>
  */
 class SwatTile extends SwatCellRendererContainer
 {
@@ -85,7 +87,7 @@ class SwatTile extends SwatCellRendererContainer
     /**
      * Adds a message to this tile.
      *
-     * @param SwatMessage the message to add
+     * @param SwatMessage $message the message to add
      *
      * @see SwatMessage
      */

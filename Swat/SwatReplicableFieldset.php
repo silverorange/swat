@@ -38,7 +38,7 @@ class SwatReplicableFieldset extends SwatReplicableContainer
         parent::init();
 
         foreach ($this->replicators as $id => $title) {
-            $fieldset = $this->getWidget($prototype_id, $id);
+            $fieldset = $this->getWidget($prototype_id, $id, SwatFieldset::class);
             $fieldset->title = $title;
         }
     }

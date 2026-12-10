@@ -33,9 +33,9 @@ class SwatCascadeFlydown extends SwatFlydown
     /**
      * Cascade from.
      *
-     * A reference to the {@link SwatWidget} that this item cascades from.
+     * A reference to the {@link SwatFlydown} that this item cascades from.
      *
-     * @var SwatWidget
+     * @var SwatFlydown
      */
     public $cascade_from;
 

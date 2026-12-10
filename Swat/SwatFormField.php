@@ -418,7 +418,7 @@ class SwatFormField extends SwatDisplayableContainer implements SwatTitleable
             $notes[] = $note;
         }
 
-        $control = $this->getFirstDescendant('SwatControl');
+        $control = $this->getFirstDescendant(SwatControl::class);
         if ($control !== null) {
             $note = $control->getNote();
             if ($note !== null) {

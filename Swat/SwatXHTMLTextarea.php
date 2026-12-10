@@ -102,7 +102,7 @@ class SwatXHTMLTextarea extends SwatTextarea
             && ($this->has_validation_errors
                 || $this->ignore_errors_checkbox->value)
         ) {
-            $ignore_field = $this->getCompositeWidget('ignore_field');
+            $ignore_field = $this->getCompositeWidget('ignore_field', SwatFormField::class);
             $ignore_field->display();
         }
     }

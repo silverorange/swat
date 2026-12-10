@@ -327,7 +327,10 @@ class SwatTableView extends SwatView
 
         // this is part of the old selection API
         if ($this->hasColumn('checkbox')) {
-            $items = $this->getColumn('checkbox');
+            $items = $this->getColumn(
+                'checkbox',
+                SwatTableViewCheckboxColumn::class,
+            );
             $this->checked_items = $items->getItems();
         }
     }
@@ -344,7 +347,7 @@ class SwatTableView extends SwatView
      * {@link SwatTableView::appendRow()},
      * or {@link SwatTableView::appendGroup()}.
      *
-     * @param mixed $child a reference to a child object to add
+     * @param SwatObject $child a reference to a child object to add
      *
      * @throws SwatInvalidClassException
      *
@@ -630,10 +633,12 @@ class SwatTableView extends SwatView
     /**
      * Gets the first descendant UI-object of a specific class.
      *
-     * @param string $class_name class name to look for
+     * @template T of object
      *
-     * @return SwatUIObject the first descendant UI-object or null if no
-     *                      matching descendant is found
+     * @param class-string<T> $class_name class name to look for
+     *
+     * @return T|null the first descendant UI-object or null if no
+     *                matching descendant is found
      *
      * @see SwatUIParent::getFirstDescendant()
      */
@@ -754,8 +759,8 @@ class SwatTableView extends SwatView
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
-     *                      object
+     * @return static a deep copy of the UI tree starting with this UI
+     *                object
      *
      * @see SwatUIObject::copy()
      */
@@ -1324,14 +1329,22 @@ class SwatTableView extends SwatView
     /**
      * Gets a column in this table-view by the column's id.
      *
-     * @param string $id the id of the column to get
+     * @template T of SwatTableViewColumn
      *
-     * @return SwatTableViewColumn the requested column
+     * @param string          $id    the id of the column to get
+     * @param class-string<T> $class optional. The class the column is expected
+     *                               to be an instance of. This lets callers
+     *                               use properties and methods of the
+     *                               specific column class.
+     *
+     * @return T the requested column
      *
      * @throws SwatWidgetNotFoundException if no column with the specified id
      *                                     exists in this table-view
+     * @throws SwatInvalidClassException   if the column is not an instance of
+     *                                     <i>$class</i>
      */
-    public function getColumn($id)
+    public function getColumn($id, $class = SwatTableViewColumn::class)
     {
         if (!array_key_exists($id, $this->columns_by_id)) {
             throw new SwatWidgetNotFoundException(
@@ -1339,7 +1352,21 @@ class SwatTableView extends SwatView
             );
         }
 
-        return $this->columns_by_id[$id];
+        $column = $this->columns_by_id[$id];
+
+        if (!$column instanceof $class) {
+            throw new SwatInvalidClassException(
+                sprintf(
+                    "Column with an id of '%s' is not an instance of %s.",
+                    $id,
+                    $class,
+                ),
+                0,
+                $column,
+            );
+        }
+
+        return $column;
     }
 
     /**
@@ -1392,9 +1419,9 @@ class SwatTableView extends SwatView
     /**
      * Sets a default column to use for ordering the data of this table-view.
      *
-     * @param SwatTableViewOrderableColumn the column in this view to use
-     *                                      for default ordering
-     * @param int $direction the default direction of the ordered column
+     * @param SwatTableViewOrderableColumn $column    the column in this view to use
+     *                                                for default ordering
+     * @param int                          $direction the default direction of the ordered column
      *
      * @throws SwatException
      *
@@ -1823,11 +1850,12 @@ class SwatTableView extends SwatView
      * method only checks this table-view and does not check the child objects
      * of this table-view.
      *
-     * @param string $class_name the class name to filter by
+     * @template T of SwatTableViewRow
      *
-     * @return SwatTableViewRow the first extra row of the specified class or
-     *                          null if no such row object exists in this
-     *                          table-view
+     * @param class-string<T> $class_name the class name to filter by
+     *
+     * @return T|null the first extra row of the specified class or null if no
+     *                such row object exists in this table-view
      *
      * @see SwatUIParent::getFirstDescendant()
      */

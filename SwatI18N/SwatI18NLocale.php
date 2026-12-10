@@ -237,18 +237,18 @@ class SwatI18NLocale extends SwatObject
      * Numeric values are rounded to the specified number of fractional digits
      * using a round-to-even rounding method.
      *
-     * @param float $value         the monetary value to format
-     * @param bool  $international optional. Whether or not to format the
-     *                             monetary value using the international
-     *                             currency format. If not specified, the
-     *                             monetary value is formatted using the
-     *                             national currency format.
-     * @param array $format        optional. An associative array of currency
-     *                             formatting information that overrides the
-     *                             formatting for this locale. The array is of the
-     *                             form <i>'property' => value</i>. For example, use
-     *                             the value <code>array('grouping' => 0)</code> to
-     *                             turn off numeric groupings.
+     * @param float|int|numeric-string $value         the monetary value to format
+     * @param bool                     $international optional. Whether or not to format the
+     *                                                monetary value using the international
+     *                                                currency format. If not specified, the
+     *                                                monetary value is formatted using the
+     *                                                national currency format.
+     * @param array                    $format        optional. An associative array of currency
+     *                                                formatting information that overrides the
+     *                                                formatting for this locale. The array is of the
+     *                                                form <i>'property' => value</i>. For example, use
+     *                                                the value <code>array('grouping' => 0)</code> to
+     *                                                turn off numeric groupings.
      *
      * @return string a UTF-8 encoded string containing the formatted monetary
      *                value
@@ -518,16 +518,16 @@ class SwatI18NLocale extends SwatObject
      * Numeric values are rounded to the specified number of fractional digits
      * using a round-half-up rounding method (PHP's default round).
      *
-     * @param float $value    the numeric value to format
-     * @param int   $decimals optional. The number of fractional digits to
-     *                        include in the returned string. If not
-     *                        specified, all fractional digits are included.
-     * @param array $format   optional. An associative array of number formatting
-     *                        information that overrides the formatting for this
-     *                        locale. The array is of the form
-     *                        <i>'property' => value</i>. For example, use the
-     *                        value <code>array('grouping' => 0)</code> to turn
-     *                        off numeric groupings.
+     * @param float|int|numeric-string $value    the numeric value to format
+     * @param int                      $decimals optional. The number of fractional digits to
+     *                                           include in the returned string. If not
+     *                                           specified, all fractional digits are included.
+     * @param array                    $format   optional. An associative array of number formatting
+     *                                           information that overrides the formatting for this
+     *                                           locale. The array is of the form
+     *                                           <i>'property' => value</i>. For example, use the
+     *                                           value <code>array('grouping' => 0)</code> to turn
+     *                                           off numeric groupings.
      *
      * @return string a UTF-8 encoded string containing the formatted numeric
      *                value
@@ -960,8 +960,8 @@ class SwatI18NLocale extends SwatObject
      * grouping integer-part digits. Grouped digits are separated using the
      * thousands separator character specified by the format object.
      *
-     * @param float $value the value to format
-     * @param SwatI18NNumberFormat the number format to use
+     * @param float                $value  the value to format
+     * @param SwatI18NNumberFormat $format the number format to use
      *
      * @return string the grouped integer part of the value
      */

@@ -12,6 +12,8 @@
  *
  * @copyright 2006-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @extends SwatUIObject<SwatTableViewColumn>
  */
 class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
 {
@@ -332,10 +334,12 @@ class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
      * The descendant UI-objects of an input cell are cloned widgets, not the
      * prototype widget.
      *
-     * @param string $class_name class name to look for
+     * @template T of object
      *
-     * @return SwatUIObject the first descendant widget or null if no matching
-     *                      descendant is found
+     * @param class-string<T> $class_name class name to look for
+     *
+     * @return T|null the first descendant widget or null if no matching
+     *                descendant is found
      *
      * @see SwatUIParent::getFirstDescendant()
      */
@@ -408,8 +412,8 @@ class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
-     *                      object
+     * @return static a deep copy of the UI tree starting with this UI
+     *                object
      *
      * @see SwatUIObject::copy()
      */
@@ -427,9 +431,12 @@ class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
             $copy_clone = $clone->copy($id_suffix);
             $copy_clone->parent = $copy;
             $copy->clones[$replicator_id] = $copy_clone;
-            if ($copy_clone->id !== null) {
-                $copy->children_by_id[$copy_clone->id] = $copy_clone;
-            }
+            // SwatInputCell has no children_by_id property and nothing reads
+            // one, so this only created an unused dynamic property. It is
+            // likely a leftover from SwatContainer::copy().
+            // if ($copy_clone->id !== null) {
+            //     $copy->children_by_id[$copy_clone->id] = $copy_clone;
+            // }
 
             $clone->widgets[$replicator_id] = [];
             $clone->widgets[$replicator_id][$copy_clone->id] = $copy_clone;
@@ -457,30 +464,72 @@ class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
      */
     protected function getInputRow()
     {
-        $view = $this->getFirstAncestor('SwatTableView');
+        $view = $this->getFirstAncestor(SwatTableView::class);
         if ($view === null) {
             return null;
         }
 
-        return $view->getFirstRowByClass('SwatTableViewInputRow');
+        return $view->getFirstRowByClass(SwatTableViewInputRow::class);
     }
 
     /**
      * Gets a cloned widget given a unique identifier.
      *
-     * @param int $replicator_id the unique identifier of the new cloned
-     *                           widget. The actual cloned widget id is
-     *                           constructed from this identifier and from
-     *                           the input row that this input cell belongs
-     *                           to.
+     * @template T of SwatWidget
      *
-     * @return SwatWidget the new cloned widget or the cloned widget retrieved
-     *                    from the {@link SwatInputCell::$clones} array
+     * @param int             $replicator_id the unique identifier of the new cloned
+     *                                       widget. The actual cloned widget id is
+     *                                       constructed from this identifier and from
+     *                                       the input row that this input cell belongs
+     *                                       to.
+     * @param class-string<T> $class         optional. The class the cloned widget is
+     *                                       expected to be an instance of. This
+     *                                       lets callers use properties and
+     *                                       methods of the specific widget class.
+     *
+     * @return T|null the new cloned widget or the cloned widget retrieved
+     *                from the {@link SwatInputCell::$clones} array, or null if
+     *                this cell has no widget
+     *
+     * @throws SwatException             if this input cell does not belong to a table-view
+     *                                   with an input row
+     * @throws SwatInvalidClassException if the cloned widget is not an
+     *                                   instance of <i>$class</i>
+     */
+    protected function getClonedWidget(
+        $replicator_id,
+        $class = SwatWidget::class,
+    ) {
+        $widget = $this->createOrGetClonedWidget($replicator_id);
+
+        if ($widget !== null && !($widget instanceof $class)) {
+            throw new SwatInvalidClassException(
+                sprintf(
+                    'Cloned widget for replicator id %s is not an instance '
+                        . 'of %s.',
+                    $replicator_id,
+                    $class,
+                ),
+                0,
+                $widget,
+            );
+        }
+
+        return $widget;
+    }
+
+    /**
+     * Gets or creates a cloned widget given a unique identifier.
+     *
+     * @param int $replicator_id the unique identifier of the cloned widget
+     *
+     * @return SwatWidget|null the cloned widget, or null if this cell has no
+     *                         widget
      *
      * @throws SwatException if this input cell does not belong to a table-view
      *                       with an input row
      */
-    protected function getClonedWidget($replicator_id)
+    private function createOrGetClonedWidget($replicator_id)
     {
         if (isset($this->clones[$replicator_id])) {
             return $this->clones[$replicator_id];
@@ -499,7 +548,7 @@ class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
             );
         }
 
-        $view = $this->getFirstAncestor('SwatTableView');
+        $view = $this->getFirstAncestor(SwatTableView::class);
         $view_id = $view === null ? null : $view->id;
         $suffix
             = $view_id === null

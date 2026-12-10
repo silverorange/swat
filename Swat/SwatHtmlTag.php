@@ -3,8 +3,23 @@
 /**
  * Stores and outputs an HTML tag.
  *
+ * Attributes are read and written as properties using the magic
+ * <code>__get()</code> and <code>__set()</code> methods. Values are cast to
+ * strings when set. The most common attributes are declared here; any other
+ * attribute name works at runtime and is allowed by PHPStan through the
+ * <code>universalObjectCratesClasses</code> setting.
+ *
  * @copyright 2004-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @property string|null $id
+ * @property string|null $class
+ * @property string|null $style
+ * @property string|null $title
+ * @property string|null $name
+ * @property string|null $type
+ * @property string|null $value
+ * @property string|null $href
  */
 class SwatHtmlTag extends SwatObject
 {
@@ -85,9 +100,8 @@ class SwatHtmlTag extends SwatObject
      * this XHTML tag, the attributes in the array overwrite the existing
      * attributes.
      *
-     * @param array an array of attribute-value pairs of the form
-     *               'attribute' => 'value'
-     * @param mixed $attributes
+     * @param array $attributes an array of attribute-value pairs of the form
+     *                          'attribute' => 'value'
      */
     public function addAttributes($attributes)
     {

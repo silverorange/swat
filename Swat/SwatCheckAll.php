@@ -77,7 +77,7 @@ class SwatCheckAll extends SwatCheckbox
      */
     public function isExtendedSelected()
     {
-        return $this->getCompositeWidget('extended_checkbox')->value;
+        return $this->getCompositeWidget('extended_checkbox', SwatCheckbox::class)->value;
     }
 
     /**
@@ -129,8 +129,8 @@ class SwatCheckAll extends SwatCheckbox
         $locale = SwatI18NLocale::get();
         $entity = $this->unit === null ? Swat::_('items') : $this->unit;
 
-        $checkbox = $this->getCompositeWidget('extended_checkbox');
-        $checkbox->tabindex = $this->tab_index;
+        $checkbox = $this->getCompositeWidget('extended_checkbox', SwatCheckbox::class);
+        $checkbox->tab_index = $this->tab_index;
 
         ob_start();
         $label_tag = new SwatHtmlTag('label');

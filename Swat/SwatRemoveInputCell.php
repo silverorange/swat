@@ -40,7 +40,7 @@ class SwatRemoveInputCell extends SwatInputCell
 
         ob_start();
 
-        $view = $this->getFirstAncestor('SwatTableView');
+        $view = $this->getFirstAncestor(SwatTableView::class);
         $view_id = $view === null ? null : $view->id;
         $id = $view_id === null ? $row->id : $view_id . '_' . $row->id;
 
@@ -71,7 +71,10 @@ class SwatRemoveInputCell extends SwatInputCell
      */
     public function display($replicator_id)
     {
-        $widget = $this->getClonedWidget($replicator_id);
+        $widget = $this->getClonedWidget(
+            $replicator_id,
+            SwatContentBlock::class,
+        );
         // substitute the replicator_id into the content block's contents
         $widget->content = str_replace('%s', (string) $replicator_id, $widget->content);
         $widget->display();

@@ -34,7 +34,7 @@ class SwatReplicableNoteBookChild extends SwatReplicableContainer implements Swa
      *
      * This method fulfills the {@link SwatUIParent} interface.
      *
-     * @param SwatNoteBookChild $child the notebook child to add
+     * @param SwatNoteBookChild&SwatUIObject $child the notebook child to add
      *
      * @throws SwatInvalidClassException if the given object is not an instance
      *                                   of SwatNoteBookChild
