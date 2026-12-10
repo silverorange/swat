@@ -1825,11 +1825,12 @@ class SwatTableView extends SwatView
      * method only checks this table-view and does not check the child objects
      * of this table-view.
      *
-     * @param string $class_name the class name to filter by
+     * @template T of SwatTableViewRow
      *
-     * @return SwatTableViewRow the first extra row of the specified class or
-     *                          null if no such row object exists in this
-     *                          table-view
+     * @param class-string<T> $class_name the class name to filter by
+     *
+     * @return T|null the first extra row of the specified class or null if no
+     *                such row object exists in this table-view
      *
      * @see SwatUIParent::getFirstDescendant()
      */

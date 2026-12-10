@@ -8,6 +8,8 @@
  * @lisence   http://www.gnu.org/copyleft/lesser.html LGPL Lisence 2.1
  *
  * @see       SwatTileView
+ *
+ * @extends SwatCellRendererContainer<SwatTileView>
  */
 class SwatTile extends SwatCellRendererContainer
 {
