@@ -15,8 +15,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SwatDBDefaultRecordsetWrapper::class)]
 class SwatDBRecordsetWrapperTest extends TestCase
 {
-    // {{{ basics
-
     #[Test]
     public function newWrapperIsEmpty(): void
     {
@@ -51,9 +49,6 @@ class SwatDBRecordsetWrapperTest extends TestCase
         $this->assertSame('Apple', $products->getFirst()->title);
         $this->assertSame('Carrot', $products->getLast()->title);
     }
-
-    // }}}
-    // {{{ indexed access
 
     #[Test]
     public function addedRecordsAreIndexedByIndexField(): void
@@ -170,9 +165,6 @@ class SwatDBRecordsetWrapperTest extends TestCase
         (new SwatDBTestUnindexedProductWrapper())->getIndexes();
     }
 
-    // }}}
-    // {{{ ordinal access
-
     #[Test]
     public function unindexedRecordsetUsesOrdinalOffsets(): void
     {
@@ -202,9 +194,6 @@ class SwatDBRecordsetWrapperTest extends TestCase
 
         $this->assertSame(['Apple', 'Blueberry', 'Carrot'], $products->getPropertyValues('title'));
     }
-
-    // }}}
-    // {{{ iteration
 
     #[Test]
     public function iterationKeysAreIndexValues(): void
@@ -253,9 +242,6 @@ class SwatDBRecordsetWrapperTest extends TestCase
         $this->assertSame(['Apple', 'Banana', 'Carrot'], $seen);
         $this->assertSame([1, 3], $products->getIndexes());
     }
-
-    // }}}
-    // {{{ removal
 
     #[Test]
     public function removeRemovesRecord(): void
@@ -322,9 +308,6 @@ class SwatDBRecordsetWrapperTest extends TestCase
         $this->assertTrue($products->isModified());
     }
 
-    // }}}
-    // {{{ property helpers
-
     #[Test]
     public function getPropertyValues(): void
     {
@@ -353,9 +336,6 @@ class SwatDBRecordsetWrapperTest extends TestCase
 
         $this->createProducts()->getInternalValues('title');
     }
-
-    // }}}
-    // {{{ sub-objects
 
     #[Test]
     public function attachSubDataObjects(): void
@@ -415,9 +395,6 @@ class SwatDBRecordsetWrapperTest extends TestCase
         );
     }
 
-    // }}}
-    // {{{ options
-
     #[Test]
     public function optionsCanBeSetAndRead(): void
     {
@@ -449,9 +426,6 @@ class SwatDBRecordsetWrapperTest extends TestCase
         (new SwatDBTestProductWrapper())->setOptions(1);
     }
 
-    // }}}
-    // {{{ copying
-
     #[Test]
     public function copyEmptyKeepsConfiguration(): void
     {
@@ -478,9 +452,6 @@ class SwatDBRecordsetWrapperTest extends TestCase
         $this->assertNotSame($products->getFirst(), $copy->getFirst());
         $this->assertNull($copy->getFirst()->id);
     }
-
-    // }}}
-    // {{{ serialisation
 
     #[Test]
     public function serializationRoundTrip(): void
@@ -510,9 +481,6 @@ class SwatDBRecordsetWrapperTest extends TestCase
         $this->assertSame(['Apple', 'Banana', 'Carrot'], $copy->getPropertyValues('title'));
         $this->assertSame('x', $copy->getOption('custom'));
     }
-
-    // }}}
-    // {{{ database plumbing
 
     #[Test]
     public function setDatabasePropagatesToRecords(): void
@@ -563,8 +531,6 @@ class SwatDBRecordsetWrapperTest extends TestCase
 
         $this->createProducts()->loadAllSubRecordsets('notes', SwatDBTestNoteWrapper::class, 'product_note', 'product');
     }
-
-    // }}}
 
     /**
      * @template T of SwatDBRecordsetWrapper

@@ -17,8 +17,6 @@ use PHPUnit\Framework\Attributes\Test;
 #[Group('database')]
 class SwatDBOptionArrayTest extends SwatDBIntegrationTestCase
 {
-    // {{{ getOptionArray()
-
     #[Test]
     public function getOptionArrayReturnsIdToTitleMap(): void
     {
@@ -72,9 +70,6 @@ class SwatDBOptionArrayTest extends SwatDBIntegrationTestCase
         SwatDB::getOptionArray($this->db, 'tag', 'no_such_column', 'id');
     }
 
-    // }}}
-    // {{{ getCascadeOptionArray()
-
     #[Test]
     public function getCascadeOptionArrayGroupsByCascadeField(): void
     {
@@ -122,9 +117,6 @@ class SwatDBOptionArrayTest extends SwatDBIntegrationTestCase
             SwatDB::getCascadeOptionArray($this->db, 'product', 'title', 'id', 'category', null, 'false'),
         );
     }
-
-    // }}}
-    // {{{ getGroupedOptionArray()
 
     #[Test]
     public function getGroupedOptionArrayBuildsTreeOfGroups(): void
@@ -201,9 +193,6 @@ class SwatDBOptionArrayTest extends SwatDBIntegrationTestCase
         $this->assertSame(['Vegetables' => [3 => 'Carrot']], self::flattenTree($tree));
     }
 
-    // }}}
-    // {{{ getDataTree()
-
     #[Test]
     public function getDataTreeBuildsTreeFromStoredProcedureResult(): void
     {
@@ -222,9 +211,6 @@ class SwatDBOptionArrayTest extends SwatDBIntegrationTestCase
         $this->assertCount(1, $fruit->getChildren());
         $this->assertSame('Citrus', $fruit->getChildren()->current()->title);
     }
-
-    // }}}
-    // {{{ implodeSelection()
 
     #[Test]
     public function implodeSelectionQuotesIntegersByDefault(): void
@@ -263,8 +249,6 @@ class SwatDBOptionArrayTest extends SwatDBIntegrationTestCase
     {
         $this->assertSame('', SwatDB::implodeSelection($this->db, new SwatViewSelection([])));
     }
-
-    // }}}
 
     /**
      * @return array<string, array<int, string>>

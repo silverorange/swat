@@ -16,8 +16,6 @@ use PHPUnit\Framework\Attributes\Test;
 #[Group('database')]
 class SwatDBWriteTest extends SwatDBIntegrationTestCase
 {
-    // {{{ insertRow()
-
     #[Test]
     public function insertRowInsertsTypedValues(): void
     {
@@ -131,9 +129,6 @@ class SwatDBWriteTest extends SwatDBIntegrationTestCase
         $this->assertSame(1, $this->countRows('tag', "title = 'Blue'"));
     }
 
-    // }}}
-    // {{{ updateRow()
-
     #[Test]
     public function updateRowUpdatesOnlyTheGivenRow(): void
     {
@@ -187,9 +182,6 @@ class SwatDBWriteTest extends SwatDBIntegrationTestCase
         SwatDB::updateRow($this->db, 'product', ['integer:category'], ['category' => 999], 'id', 1);
     }
 
-    // }}}
-    // {{{ deleteRow()
-
     #[Test]
     public function deleteRowDeletesOnlyTheGivenRow(): void
     {
@@ -213,9 +205,6 @@ class SwatDBWriteTest extends SwatDBIntegrationTestCase
 
         $this->assertSame(5, $this->countRows('product'));
     }
-
-    // }}}
-    // {{{ updateColumn()
 
     #[Test]
     public function updateColumnUpdatesListedIds(): void
@@ -309,9 +298,6 @@ class SwatDBWriteTest extends SwatDBIntegrationTestCase
         $this->assertSame(0, $this->countRows('product', "title = 'Nope'"));
     }
 
-    // }}}
-    // {{{ updateBinding()
-
     #[Test]
     public function updateBindingAddsAndRemovesRows(): void
     {
@@ -394,6 +380,4 @@ class SwatDBWriteTest extends SwatDBIntegrationTestCase
         $this->assertSame(4, $this->countRows('product_tag_binding'));
         $this->assertFalse($this->inTransaction(), 'transaction left open');
     }
-
-    // }}}
 }

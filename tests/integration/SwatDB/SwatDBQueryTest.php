@@ -21,8 +21,6 @@ use PHPUnit\Framework\Attributes\Test;
 #[Group('database')]
 class SwatDBQueryTest extends SwatDBIntegrationTestCase
 {
-    // {{{ query()
-
     #[Test]
     public function queryWrapsResultsInDefaultRecordsetWrapper(): void
     {
@@ -169,9 +167,6 @@ class SwatDBQueryTest extends SwatDBIntegrationTestCase
         }
     }
 
-    // }}}
-    // {{{ result value types
-
     #[Test]
     public function integerColumnsAreReturnedAsInt(): void
     {
@@ -267,9 +262,6 @@ class SwatDBQueryTest extends SwatDBIntegrationTestCase
         $this->assertSame(['mixedcase' => 1], get_object_vars($row));
     }
 
-    // }}}
-    // {{{ queryOne()
-
     #[Test]
     public function queryOneReturnsFirstColumnOfFirstRow(): void
     {
@@ -303,9 +295,6 @@ class SwatDBQueryTest extends SwatDBIntegrationTestCase
 
         SwatDB::queryOne($this->db, 'select no_such_column from product');
     }
-
-    // }}}
-    // {{{ queryRow()
 
     #[Test]
     public function queryRowReturnsFirstRowAsObject(): void
@@ -343,9 +332,6 @@ class SwatDBQueryTest extends SwatDBIntegrationTestCase
 
         SwatDB::queryRow($this->db, 'select from where');
     }
-
-    // }}}
-    // {{{ queryColumn()
 
     #[Test]
     public function queryColumnReturnsAllValuesOfColumn(): void
@@ -406,9 +392,6 @@ class SwatDBQueryTest extends SwatDBIntegrationTestCase
         SwatDB::queryColumn($this->db, 'no_such_table', 'id');
     }
 
-    // }}}
-    // {{{ queryOneFromTable()
-
     #[Test]
     public function queryOneFromTableReturnsValueForId(): void
     {
@@ -456,9 +439,6 @@ class SwatDBQueryTest extends SwatDBIntegrationTestCase
         );
     }
 
-    // }}}
-    // {{{ queryRowFromTable()
-
     #[Test]
     public function queryRowFromTableReturnsRequestedFields(): void
     {
@@ -503,9 +483,6 @@ class SwatDBQueryTest extends SwatDBIntegrationTestCase
 
         $this->assertSame(1, $row->id);
     }
-
-    // }}}
-    // {{{ exec()
 
     #[Test]
     public function execReturnsNumberOfAffectedRows(): void
@@ -557,9 +534,6 @@ class SwatDBQueryTest extends SwatDBIntegrationTestCase
         }
     }
 
-    // }}}
-    // {{{ getFieldMax()
-
     #[Test]
     public function getFieldMaxReturnsMaximumValue(): void
     {
@@ -572,9 +546,6 @@ class SwatDBQueryTest extends SwatDBIntegrationTestCase
     {
         $this->assertNull(SwatDB::getFieldMax($this->db, 'counter', 'id'));
     }
-
-    // }}}
-    // {{{ debugging
 
     #[Test]
     public function debugModeOutputsQueries(): void
@@ -596,6 +567,4 @@ class SwatDBQueryTest extends SwatDBIntegrationTestCase
 
         SwatDB::queryOne($this->db, 'select 1');
     }
-
-    // }}}
 }

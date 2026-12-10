@@ -93,8 +93,6 @@ abstract class SwatDBIntegrationTestCase extends TestCase
         return (bool) $this->db->inTransaction();
     }
 
-    // {{{ fixture schema
-
     protected function createSchema(): void
     {
         $schema = self::SCHEMA;
@@ -205,9 +203,6 @@ abstract class SwatDBIntegrationTestCase extends TestCase
             SQL);
     }
 
-    // }}}
-    // {{{ verification helpers (independent of the code under test)
-
     /**
      * @return list<array<string, mixed>>
      */
@@ -256,9 +251,6 @@ abstract class SwatDBIntegrationTestCase extends TestCase
         );
     }
 
-    // }}}
-    // {{{ connection helpers
-
     private static function getDsn(): string
     {
         $dsn = getenv('SWATDB_TEST_DSN');
@@ -306,6 +298,4 @@ abstract class SwatDBIntegrationTestCase extends TestCase
 
         return $pdo;
     }
-
-    // }}}
 }

@@ -22,8 +22,6 @@ class SwatDBDataObjectPersistenceTest extends SwatDBIntegrationTestCase
         parent::tearDown();
     }
 
-    // {{{ load()
-
     #[Test]
     public function loadPopulatesPropertiesWithTypedValues(): void
     {
@@ -87,9 +85,6 @@ class SwatDBDataObjectPersistenceTest extends SwatDBIntegrationTestCase
         (new SwatDBTestProduct())->load(1);
     }
 
-    // }}}
-    // {{{ sub-data-objects
-
     #[Test]
     public function internalPropertyAutoloadsSubDataObject(): void
     {
@@ -147,9 +142,6 @@ class SwatDBDataObjectPersistenceTest extends SwatDBIntegrationTestCase
         // only works if the loaded category got the database connection
         $this->assertSame([1, 2], $product->category->products->getIndexes());
     }
-
-    // }}}
-    // {{{ save() - insert
 
     #[Test]
     public function saveInsertsNewObjectAndAssignsId(): void
@@ -262,9 +254,6 @@ class SwatDBDataObjectPersistenceTest extends SwatDBIntegrationTestCase
 
         $this->assertSame(1, $this->countRows('product_tag_binding', 'product = 5 and tag = 1'));
     }
-
-    // }}}
-    // {{{ save() - update
 
     #[Test]
     public function saveUpdatesModifiedProperties(): void
@@ -463,9 +452,6 @@ class SwatDBDataObjectPersistenceTest extends SwatDBIntegrationTestCase
         $this->assertSame([], $cache->flushed);
     }
 
-    // }}}
-    // {{{ autosaved internal properties
-
     #[Test]
     public function autosaveInternalPropertyInsertsNewSubDataObjectFirst(): void
     {
@@ -523,9 +509,6 @@ class SwatDBDataObjectPersistenceTest extends SwatDBIntegrationTestCase
         $this->assertSame(4, $this->fetchValue('select category from product where id = ?', [$copy->id]));
     }
 
-    // }}}
-    // {{{ duplicate()
-
     #[Test]
     public function duplicateCanBeSavedAsNewRow(): void
     {
@@ -540,9 +523,6 @@ class SwatDBDataObjectPersistenceTest extends SwatDBIntegrationTestCase
             $this->fetchRow('select title, price, category, sku from product where id = 6'),
         );
     }
-
-    // }}}
-    // {{{ delete()
 
     #[Test]
     public function deleteRemovesRow(): void
@@ -619,8 +599,6 @@ class SwatDBDataObjectPersistenceTest extends SwatDBIntegrationTestCase
         $this->assertFalse($this->inTransaction(), 'transaction left open');
         $this->assertSame(1, $this->countRows('product', 'id = 1'));
     }
-
-    // }}}
 
     private function loadProduct(int $id): SwatDBTestProduct
     {

@@ -17,8 +17,6 @@ use PHPUnit\Framework\Attributes\Test;
 #[Group('database')]
 class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
 {
-    // {{{ initialisation from a result set
-
     #[Test]
     public function recordsAreIndexedByIndexField(): void
     {
@@ -60,9 +58,6 @@ class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
 
         $this->assertFalse($products->isModified());
     }
-
-    // }}}
-    // {{{ save()
 
     #[Test]
     public function saveUpdatesModifiedRecords(): void
@@ -172,9 +167,6 @@ class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
         $this->assertSame(2, $this->countRows('product_tag_binding', 'product = 1'));
     }
 
-    // }}}
-    // {{{ delete()
-
     #[Test]
     public function deleteRemovesAllRecordsFromDatabase(): void
     {
@@ -185,9 +177,6 @@ class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
         $this->assertCount(0, $products);
         $this->assertSame([3, 4, 5], $this->fetchColumn('select id from product order by id'));
     }
-
-    // }}}
-    // {{{ load()
 
     #[Test]
     public function loadLoadsRecordsByIndex(): void
@@ -218,9 +207,6 @@ class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
 
         $wrapper->load([1]);
     }
-
-    // }}}
-    // {{{ loadAllSubDataObjects()
 
     #[Test]
     public function loadAllSubDataObjectsAttachesSharedInstances(): void
@@ -274,9 +260,6 @@ class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
         $this->assertSame([1, 3], $products->getIndexes());
         $this->assertSame('Carrot', $notes[3]->product->title);
     }
-
-    // }}}
-    // {{{ loadAllSubRecordsets()
 
     #[Test]
     public function loadAllSubRecordsetsGroupsChildRecords(): void
@@ -358,9 +341,6 @@ class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
         $this->assertSame('bright orange', $this->fetchValue('select body from product_note where id = 3'));
     }
 
-    // }}}
-    // {{{ duplicate()
-
     #[Test]
     public function duplicateCanBeSavedAsNewRows(): void
     {
@@ -373,8 +353,6 @@ class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
         $this->assertSame(2, $this->countRows('product', "title = 'Apple'"));
         $this->assertSame(2, $this->countRows('product', "title = 'Banana'"));
     }
-
-    // }}}
 
     private function queryProducts(string $sql): SwatDBTestProductWrapper
     {

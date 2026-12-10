@@ -14,8 +14,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SwatDBDataObject::class)]
 class SwatDBDataObjectTest extends TestCase
 {
-    // {{{ construction
-
     #[Test]
     public function constructsFromArray(): void
     {
@@ -80,9 +78,6 @@ class SwatDBDataObjectTest extends TestCase
         $this->assertFalse((new SwatDBTestProduct())->isModified());
         $this->assertFalse((new SwatDBTestProduct(['id' => 1]))->isModified());
     }
-
-    // }}}
-    // {{{ modification tracking
 
     #[Test]
     public function changingPublicPropertyMarksModified(): void
@@ -179,9 +174,6 @@ class SwatDBDataObjectTest extends TestCase
         $this->assertFalse($product->isModified());
         $this->assertSame([], $product->getModifiedProperties());
     }
-
-    // }}}
-    // {{{ magic property access
 
     #[Test]
     public function internalPropertyWithoutValueReturnsNull(): void
@@ -282,9 +274,6 @@ class SwatDBDataObjectTest extends TestCase
         $this->assertSame('ABC', $product->getSku());
     }
 
-    // }}}
-    // {{{ introspection
-
     #[Test]
     public function introspectionHelpers(): void
     {
@@ -331,9 +320,6 @@ class SwatDBDataObjectTest extends TestCase
         $this->assertStringContainsString('title = Pear (modified)', $string);
         $this->assertStringContainsString('price = &lt;null&gt;', $string);
     }
-
-    // }}}
-    // {{{ duplicate()
 
     #[Test]
     public function duplicateRequiresDatabase(): void
@@ -396,9 +382,6 @@ class SwatDBDataObjectTest extends TestCase
 
         $this->assertSame($category, $product->duplicate()->category);
     }
-
-    // }}}
-    // {{{ serialisation
 
     #[Test]
     public function serializationRoundTrip(): void
@@ -499,9 +482,6 @@ class SwatDBDataObjectTest extends TestCase
         $product->marshall(['tags']);
     }
 
-    // }}}
-    // {{{ database plumbing
-
     #[Test]
     public function setDatabasePropagatesToSubDataObjects(): void
     {
@@ -581,8 +561,6 @@ class SwatDBDataObjectTest extends TestCase
 
         (new SwatDBTestProduct())->flushCacheNamespaces(['a']);
     }
-
-    // }}}
 
     private static function getDb(object $object): mixed
     {
