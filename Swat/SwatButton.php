@@ -288,7 +288,7 @@ class SwatButton extends SwatInputControl
 
         $form = $this->getFirstAncestor(SwatForm::class);
         $primary
-            = $form !== null && $form->getFirstDescendant('SwatButton') === $this;
+            = $form !== null && $form->getFirstDescendant(SwatButton::class) === $this;
 
         if ($primary) {
             $classes[] = 'swat-primary';

@@ -332,10 +332,12 @@ class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
      * The descendant UI-objects of an input cell are cloned widgets, not the
      * prototype widget.
      *
-     * @param string $class_name class name to look for
+     * @template T of object
      *
-     * @return SwatUIObject the first descendant widget or null if no matching
-     *                      descendant is found
+     * @param class-string<T> $class_name class name to look for
+     *
+     * @return T|null the first descendant widget or null if no matching
+     *                descendant is found
      *
      * @see SwatUIParent::getFirstDescendant()
      */

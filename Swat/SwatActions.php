@@ -360,10 +360,12 @@ class SwatActions extends SwatControl implements SwatUIParent
     /**
      * Gets the first descendant UI-object of a specific class.
      *
-     * @param string $class_name class name to look for
+     * @template T of object
      *
-     * @return SwatUIObject the first descendant UI-object or null if no
-     *                      matching descendant is found
+     * @param class-string<T> $class_name class name to look for
+     *
+     * @return T|null the first descendant UI-object or null if no
+     *                matching descendant is found
      *
      * @see SwatUIParent::getFirstDescendant()
      */
@@ -455,7 +457,7 @@ class SwatActions extends SwatControl implements SwatUIParent
             $selector = null;
         } else {
             if ($selector === null) {
-                $selector = $view->getFirstDescendant('SwatViewSelector');
+                $selector = $view->getFirstDescendant(SwatViewSelector::class);
             }
 
             if ($selector === null) {
