@@ -12,6 +12,8 @@
  *
  * @copyright 2006-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @extends SwatUIObject<SwatTableViewColumn>
  */
 class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
 {
@@ -464,7 +466,7 @@ class SwatInputCell extends SwatUIObject implements SwatUIParent, SwatTitleable
             return null;
         }
 
-        return $view->getFirstRowByClass('SwatTableViewInputRow');
+        return $view->getFirstRowByClass(SwatTableViewInputRow::class);
     }
 
     /**

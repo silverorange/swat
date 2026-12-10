@@ -12,6 +12,8 @@
  *
  * @copyright 2004-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @extends SwatCellRendererContainer<SwatTableView>
  */
 class SwatTableViewColumn extends SwatCellRendererContainer
 {
@@ -137,7 +139,7 @@ class SwatTableViewColumn extends SwatCellRendererContainer
         // add the input cell to this column's view's input row
         if ($this->input_cell !== null) {
             $input_row = $this->parent->getFirstRowByClass(
-                'SwatTableViewInputRow',
+                SwatTableViewInputRow::class,
             );
             if ($input_row === null) {
                 throw new SwatException(

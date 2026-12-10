@@ -5,6 +5,10 @@
  *
  * @copyright 2006-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @template TParent of SwatUIObject = SwatUIObject
+ *
+ * @extends SwatUIObject<TParent>
  */
 abstract class SwatCellRendererContainer extends SwatUIObject implements SwatUIParent
 {

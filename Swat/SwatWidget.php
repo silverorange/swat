@@ -29,6 +29,10 @@
  *
  * @copyright 2004-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @template TParent of SwatUIObject = SwatUIObject
+ *
+ * @extends SwatUIObject<TParent>
  */
 abstract class SwatWidget extends SwatUIObject
 {
@@ -413,9 +417,9 @@ abstract class SwatWidget extends SwatUIObject
      */
     public function replaceWithContainer(?SwatContainer $container = null)
     {
-        if ($this->parent === null) {
+        if (!$this->parent instanceof SwatContainer) {
             throw new SwatException(
-                'Widget does not have a parent, unable '
+                'Widget does not have a container as a parent, unable '
                     . 'to replace this widget with a container.',
             );
         }
