@@ -355,7 +355,8 @@ class SwatTableViewColumn extends SwatCellRendererContainer
      *
      * @param SwatCellRenderer $child the reference to the child object to add
      *
-     * @throws SwatException, SwatInvalidClassException
+     * @throws SwatException
+     * @throws SwatInvalidClassException
      *
      * @see SwatUIParent::addChild()
      */
@@ -589,7 +590,7 @@ class SwatTableViewColumn extends SwatCellRendererContainer
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
+     * @return static a deep copy of the UI tree starting with this UI
      *                      object
      *
      * @see SwatUIObject::copy()

@@ -437,7 +437,7 @@ abstract class SwatWidget extends SwatUIObject
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
+     * @return static a deep copy of the UI tree starting with this UI
      *                      object
      *
      * @see SwatUIObject::copy()
@@ -564,15 +564,25 @@ abstract class SwatWidget extends SwatUIObject
      * This method ensures composite widgets are created before trying to
      * retrieve the specified widget.
      *
-     * @param string $key the key of the composite widget to get
+     * @template T of SwatWidget
      *
-     * @return SwatWidget the specified composite widget
+     * @param string         $key   the key of the composite widget to get
+     * @param class-string<T> $class optional. The class the composite widget
+     *                              is expected to be an instance of. This
+     *                              lets callers use properties and methods
+     *                              of the specific widget class.
+     *
+     * @return T the specified composite widget
      *
      * @throws SwatWidgetNotFoundException if no composite widget with the
      *                                     specified key exists in this widget
+     * @throws SwatInvalidClassException   if the composite widget is not an
+     *                                     instance of <i>$class</i>
      */
-    final protected function getCompositeWidget($key)
-    {
+    final protected function getCompositeWidget(
+        $key,
+        $class = SwatWidget::class,
+    ) {
         $this->confirmCompositeWidgets();
 
         if (!array_key_exists($key, $this->composite_widgets)) {
@@ -588,7 +598,23 @@ abstract class SwatWidget extends SwatUIObject
             );
         }
 
-        return $this->composite_widgets[$key];
+        $widget = $this->composite_widgets[$key];
+
+        if (!($widget instanceof $class)) {
+            throw new SwatInvalidClassException(
+                sprintf(
+                    "Composite widget with key of '%s' in %s is not an "
+                        . 'instance of %s.',
+                    $key,
+                    get_class($this),
+                    $class,
+                ),
+                0,
+                $widget,
+            );
+        }
+
+        return $widget;
     }
 
     /**

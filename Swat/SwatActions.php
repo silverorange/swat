@@ -114,7 +114,7 @@ class SwatActions extends SwatControl implements SwatUIParent
 
         parent::display();
 
-        $flydown = $this->getCompositeWidget('action_flydown');
+        $flydown = $this->getCompositeWidget('action_flydown', SwatFlydown::class);
         foreach ($this->action_items as $item) {
             if ($item->visible) {
                 if ($item instanceof SwatActionItemDivider) {
@@ -197,7 +197,7 @@ class SwatActions extends SwatControl implements SwatUIParent
     {
         parent::process();
 
-        $flydown = $this->getCompositeWidget('action_flydown');
+        $flydown = $this->getCompositeWidget('action_flydown', SwatFlydown::class);
         $selected_id = $flydown->value;
 
         if (isset($this->action_items_by_id[$selected_id])) {
@@ -476,7 +476,7 @@ class SwatActions extends SwatControl implements SwatUIParent
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
+     * @return static a deep copy of the UI tree starting with this UI
      *                      object
      *
      * @see SwatUIObject::copy()
@@ -530,7 +530,7 @@ class SwatActions extends SwatControl implements SwatUIParent
      */
     protected function displayButton()
     {
-        $button = $this->getCompositeWidget('apply_button');
+        $button = $this->getCompositeWidget('apply_button', SwatButton::class);
         $button->setFromStock('apply');
         $button->display();
     }

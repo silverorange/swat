@@ -106,14 +106,11 @@ class SwatTableViewOrderableColumn extends SwatTableViewColumn
      */
     protected $default_direction = self::ORDER_BY_DIR_NONE;
 
-    /**
-     * The mode of ordering.
-     *
-     * The mode of switching between ordering states.
-     * Valid values are ORDER_MODE_TRISTATE, and ORDER_MODE_BISTATE constants.
-     *
-     * @var int
-     */
+    // The mode of ordering.
+    //
+    // The mode of switching between ordering states.
+    // Valid values are ORDER_MODE_TRISTATE, and ORDER_MODE_BISTATE constants.
+    //
     // private $mode = SwatTableViewOrderableColumn::ORDER_MODE_TRISTATE;
 
     /**

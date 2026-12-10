@@ -344,7 +344,7 @@ class SwatTableView extends SwatView
      * {@link SwatTableView::appendRow()},
      * or {@link SwatTableView::appendGroup()}.
      *
-     * @param mixed $child a reference to a child object to add
+     * @param SwatObject $child a reference to a child object to add
      *
      * @throws SwatInvalidClassException
      *
@@ -754,7 +754,7 @@ class SwatTableView extends SwatView
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
+     * @return static a deep copy of the UI tree starting with this UI
      *                      object
      *
      * @see SwatUIObject::copy()
@@ -1392,9 +1392,9 @@ class SwatTableView extends SwatView
     /**
      * Sets a default column to use for ordering the data of this table-view.
      *
-     * @param SwatTableViewOrderableColumn the column in this view to use
-     *                                      for default ordering
-     * @param int $direction the default direction of the ordered column
+     * @param SwatTableViewOrderableColumn $column    the column in this view to use
+     *                                                for default ordering
+     * @param int                          $direction the default direction of the ordered column
      *
      * @throws SwatException
      *

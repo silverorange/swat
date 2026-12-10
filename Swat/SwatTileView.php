@@ -187,7 +187,7 @@ class SwatTileView extends SwatView
         }
 
         if ($this->getFirstAncestor('SwatForm') !== null) {
-            $this->getCompositeWidget('check_all')->process();
+            $this->getCompositeWidget('check_all', SwatCheckAll::class)->process();
         }
 
         $this->processed = true;
@@ -204,7 +204,7 @@ class SwatTileView extends SwatView
      */
     public function isExtendedCheckAllSelected()
     {
-        $check_all = $this->getCompositeWidget('check_all');
+        $check_all = $this->getCompositeWidget('check_all', SwatCheckAll::class);
 
         return $check_all->isExtendedSelected();
     }
@@ -249,7 +249,7 @@ class SwatTileView extends SwatView
         $this->displayTiles();
 
         if ($this->showCheckAll()) {
-            $check_all = $this->getCompositeWidget('check_all');
+            $check_all = $this->getCompositeWidget('check_all', SwatCheckAll::class);
 
             if ($this->check_all_title !== null) {
                 $check_all->title = $this->check_all_title;
@@ -625,7 +625,7 @@ class SwatTileView extends SwatView
      * @param string $id_suffix optional. A suffix to append to copied UI
      *                          objects in the UI tree.
      *
-     * @return SwatUIObject a deep copy of the UI tree starting with this UI
+     * @return static a deep copy of the UI tree starting with this UI
      *                      object
      *
      * @see SwatUIObject::copy()
@@ -684,7 +684,7 @@ class SwatTileView extends SwatView
         }
 
         if ($this->showCheckAll()) {
-            $check_all = $this->getCompositeWidget('check_all');
+            $check_all = $this->getCompositeWidget('check_all', SwatCheckAll::class);
 
             $renderer = $this->getCheckboxCellRenderer();
             $javascript .= "\n" . $check_all->getInlineJavascript();
