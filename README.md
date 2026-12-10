@@ -42,3 +42,53 @@ php -S localhost:8888 -t demo/www
 ```
 
 Then open http://localhost:8888/ in your browser.
+
+## Testing
+
+Install dependencies with `composer install`, then run the tests with Composer.
+
+### Unit tests
+
+Unit tests have no external requirements:
+
+```sh
+composer test:unit
+```
+
+(`composer test` is an alias for `composer test:unit`.)
+
+### Integration tests
+
+The SwatDB integration tests run against a real PostgreSQL database. The
+`compose.yaml` file in the root of this repository provides one using
+[Docker](https://www.docker.com/) (or [OrbStack](https://orbstack.dev/)).
+Start it, run the tests, and stop it with a single command:
+
+```sh
+composer test:integration:docker
+```
+
+Or manage the database yourself:
+
+```sh
+composer db:up
+composer test:integration
+composer db:down
+```
+
+The database connection is set by the `SWATDB_TEST_DSN` environment variable,
+which defaults in `phpunit.dist.xml` to the database in `compose.yaml`. To use
+a different database, set `SWATDB_TEST_DSN` in your environment or copy
+`phpunit.dist.xml` to `phpunit.xml` and edit it.
+
+> [!WARNING]
+> The `swatdb_test` schema in the target database is dropped and recreated
+> before every test. Use a throwaway database.
+
+### All tests
+
+```sh
+composer test:all
+```
+
+To generate a code coverage report, run `composer test:coverage`.
