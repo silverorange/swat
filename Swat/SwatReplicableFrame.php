@@ -39,7 +39,7 @@ class SwatReplicableFrame extends SwatReplicableContainer
 
         if ($this->replication_ids === null && is_array($this->replicators)) {
             foreach ($this->replicators as $id => $title) {
-                $frame = $this->getWidget($prototype_id, $id);
+                $frame = $this->getWidget($prototype_id, $id, SwatFrame::class);
                 $frame->title = $title;
             }
         }

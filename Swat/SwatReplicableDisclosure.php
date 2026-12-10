@@ -38,7 +38,7 @@ class SwatReplicableDisclosure extends SwatReplicableContainer
         parent::init();
 
         foreach ($this->replicators as $id => $title) {
-            $disclosure = $this->getWidget($prototype_id, $id);
+            $disclosure = $this->getWidget($prototype_id, $id, SwatDisclosure::class);
             $disclosure->title = $title;
         }
     }

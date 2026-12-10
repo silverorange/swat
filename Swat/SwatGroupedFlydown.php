@@ -141,7 +141,7 @@ class SwatGroupedFlydown extends SwatTreeFlydown
                     $salt,
                 );
             } else {
-                $option_tag->value = (string) $flydown_option->values;
+                $option_tag->value = (string) $flydown_option->value;
             }
 
             if ($flydown_option instanceof SwatFlydownDivider) {

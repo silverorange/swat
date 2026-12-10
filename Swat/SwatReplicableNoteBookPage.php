@@ -38,7 +38,7 @@ class SwatReplicableNoteBookPage extends SwatReplicableContainer implements Swat
         parent::init();
 
         foreach ($this->replicators as $id => $title) {
-            $page = $this->getWidget($page_prototype_id, $id);
+            $page = $this->getWidget($page_prototype_id, $id, SwatNoteBookPage::class);
             $page->title = $title;
         }
 
