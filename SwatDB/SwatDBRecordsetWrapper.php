@@ -15,8 +15,24 @@
  * inconsistencies can arise if records are added to this recordset that do not
  * have an index value.
  *
+ * The type of the contained records is given by the <code>TRow</code>
+ * template type. Subclasses set {@link SwatDBRecordsetWrapper::$row_wrapper_class}
+ * to the matching class and declare it using <code>@extends</code>. For example:
+ * <code>
+ * /**
+ *  * @extends SwatDBRecordsetWrapper<Product>
+ *  *\/
+ * class ProductWrapper extends SwatDBRecordsetWrapper
+ * </code>
+ * If no row wrapper class is defined, records are plain <code>stdClass</code>
+ * objects.
+ *
  * @copyright 2005-2024 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
+ *
+ * @template TRow of SwatDBDataObject|stdClass
+ *
+ * @implements ArrayAccess<int|string, TRow>
  */
 abstract class SwatDBRecordsetWrapper extends SwatObject implements
     Serializable,
@@ -29,7 +45,9 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * The name of the row wrapper class to use for this recordset wrapper.
      *
-     * @var string
+     * If null, records are not wrapped and are plain stdClass objects.
+     *
+     * @var class-string<TRow>|null
      */
     protected $row_wrapper_class;
 
@@ -39,21 +57,21 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * This field is used to lookup objects using getIndex(). If unspecified
      * by a recordset subclass, the subclass records will not be indexed.
      *
-     * @var string
+     * @var string|null
      */
     protected $index_field;
 
     /**
      * The database driver to use for this recordset.
      *
-     * @var MDB2_Driver_Common
+     * @var MDB2_Driver_Common|null
      *
      * @see SwatDBRecordsetWrapper::setDatabase()
      */
     protected $db;
 
     /**
-     * @var array
+     * @var array<string, mixed>
      *
      * @see SwatDBRecordsetWrapper::setOptions()
      */
@@ -64,7 +82,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      *
      * This array is indexed numerically.
      *
-     * @var array
+     * @var list<TRow>
      */
     private $objects = [];
 
@@ -75,7 +93,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * If this recordset does not have a defined index field, this array is
      * not used.
      *
-     * @var array
+     * @var array<int|string, TRow>
      */
     private $objects_by_index = [];
 
@@ -87,7 +105,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * in this array are deleted from the database. This array is indexed
      * numerically.
      *
-     * @var array
+     * @var list<TRow>
      */
     private $removed_objects = [];
 
@@ -101,10 +119,10 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Creates a new recordset wrapper.
      *
-     * @param MDB2_Result_Common $rs      optional. The MDB2 result set to
-     *                                    wrap.
-     * @param array              $options optional. An array of options for
-     *                                    this recordset.
+     * @param MDB2_Result_Common|null $rs      optional. The MDB2 result set to
+     *                                         wrap.
+     * @param array<string, mixed>    $options optional. An array of options
+     *                                         for this recordset.
      */
     public function __construct(
         ?MDB2_Result_Common $rs = null,
@@ -118,9 +136,18 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
         }
     }
 
+    /**
+     * Replaces the records in this recordset with the rows of an MDB2 result
+     * set.
+     *
+     * @param MDB2_Result_Common $rs the MDB2 result set to wrap
+     *
+     * @throws SwatDBException if the result set is an error
+     */
     public function initializeFromResultSet(MDB2_Result_Common $rs)
     {
         if (MDB2::isError($rs)) {
+            // @phpstan-ignore method.notFound (MDB2_Error, not a result)
             throw new SwatDBException($rs->getMessage());
         }
 
@@ -157,7 +184,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Duplicates this record set wrapper.
      *
-     * @return SwatDBRecordsetWrapper a duplicate of this object
+     * @return static a duplicate of this object
      *
      * @see SwatDBDataobject::duplicate()
      */
@@ -186,13 +213,19 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * - <kbd>boolean read_only</kbd> if true, records are initialized as
      *                                read only. Defaults to false.
      *
-     * @param array|string $options either an array containing key-value pairs
-     *                              or a string cotnaining the option name to
-     *                              set
-     * @param mixed        $value   optional. If <kbd>$options</kbd> was passed
-     *                              as a string, this is the option value.
+     * @param array<string, mixed>|string $options either an array containing
+     *                                             key-value pairs or a string
+     *                                             containing the option name
+     *                                             to set
+     * @param mixed                       $value   optional. If
+     *                                             <kbd>$options</kbd> was
+     *                                             passed as a string, this is
+     *                                             the option value.
      *
-     * @return SwatDBRecordsetWrapper the current object for fluent interface
+     * @return $this the current object for fluent interface
+     *
+     * @throws InvalidArgumentException if <i>$options</i> is neither an array
+     *                                  nor a string
      */
     public function setOptions($options, $value = null)
     {
@@ -238,7 +271,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Creates a new empty copy of this recordset wrapper.
      *
-     * @return SwatDBRecordsetWrapper a new empty copy of this wrapper
+     * @return static a new empty copy of this wrapper
      */
     public function copyEmpty()
     {
@@ -257,19 +290,19 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      *
      * @param stdClass $row the data row to use
      *
-     * @return mixed the instantiated data object or the original object if
-     *               no <i>$row_wrapper_class</i> is defined for this
-     *               recordset wrapper
+     * @return TRow the instantiated data object or the original row object if
+     *              no <i>$row_wrapper_class</i> is defined for this
+     *              recordset wrapper
      */
     protected function instantiateRowWrapperObject($row)
     {
         if ($this->row_wrapper_class === null) {
             $object = $row;
         } else {
-            $object = new $this->row_wrapper_class(
-                $row,
-                $this->getOption('read_only'),
-            );
+            // a defined row wrapper class is always a data-object class
+            /** @var class-string<SwatDBDataObject&TRow> $class */
+            $class = $this->row_wrapper_class;
+            $object = new $class($row, $this->getOption('read_only'));
         }
 
         return $object;
@@ -291,6 +324,9 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      */
     protected function init() {}
 
+    /**
+     * @throws SwatDBNoDatabaseException if no database has been set
+     */
     protected function checkDB()
     {
         if ($this->db === null) {
@@ -309,9 +345,9 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Gets whether or not a value exists for the given offset.
      *
-     * @param mixed $offset the offset to check. If this recordset has a
-     *                      defined index field, the offset is an index
-     *                      value. Otherwise, the offset is an ordinal value.
+     * @param int|string $offset the offset to check. If this recordset has a
+     *                           defined index field, the offset is an index
+     *                           value. Otherwise, the offset is an ordinal value.
      *
      * @return bool true if this recordset has a value for the given offset
      *              and false if it does not
@@ -328,12 +364,12 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Gets a record in this recordset by an offset value.
      *
-     * @param mixed $offset the offset for which to get the record. If this
-     *                      recordset has a defined index field, the offset is
-     *                      an index value. Otherwise, the offset is an
-     *                      ordinal value.
+     * @param int|string $offset the offset for which to get the record. If this
+     *                           recordset has a defined index field, the offset
+     *                           is an index value. Otherwise, the offset is an
+     *                           ordinal value.
      *
-     * @return SwatDBDataObject the record at the specified offset
+     * @return TRow the record at the specified offset
      *
      * @throws OutOfBoundsException if no record exists at the specified offset
      *                              in this recordset
@@ -356,12 +392,13 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Sets a record at a specified offset.
      *
-     * @param mixed $offset optional. The offset to set the record at. If this
-     *                      recordset has a defined index field, the offset is
-     *                      an index value. Otherwise, the offset is an
-     *                      ordinal value. If no offset is given, the record
-     *                      will be added at the end of this recordset.
-     * @param mixed $value  the record to add
+     * @param int|string|null $offset optional. The offset to set the record
+     *                                at. If this recordset has a defined index
+     *                                field, the offset is an index value.
+     *                                Otherwise, the offset is an ordinal value.
+     *                                If no offset is given, the record will be
+     *                                added at the end of this recordset.
+     * @param TRow            $value  the record to add
      *
      * @throws UnexpectedValueException if this recordset has a defined row
      *                                  wrapper class and the specified value
@@ -456,10 +493,10 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * If no such record exists, nothing is done. The record object itself
      * still exists if there is an external reference to it elsewhere.
      *
-     * @param mixed $offset the offset for which to unset the record. If this
-     *                      recordset has a defined index field, the offset is
-     *                      an index value. Otherwise, the offset is an
-     *                      ordinal value.
+     * @param int|string $offset the offset for which to unset the record. If
+     *                           this recordset has a defined index field, the
+     *                           offset is an index value. Otherwise, the offset
+     *                           is an ordinal value.
      */
     public function offsetUnset($offset): void
     {
@@ -504,7 +541,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Returns the current element.
      *
-     * @return mixed the current element
+     * @return TRow the current element
      */
     public function current(): mixed
     {
@@ -518,7 +555,9 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * an index value, this gets the index value. Otherwise this gets the
      * ordinal position of the record in this recordset.
      *
-     * @return int the key of the current record
+     * @return int the key of the current record. Note: the native return type
+     *             is <code>int</code>, but index field values that are
+     *             strings are not valid here.
      */
     public function key(): int
     {
@@ -590,16 +629,25 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
 
     // serialization
 
+    /**
+     * @deprecated use {@link SwatDBRecordsetWrapper::__serialize()}
+     */
     public function serialize(): string
     {
         return serialize($this->__serialize());
     }
 
+    /**
+     * @deprecated use {@link SwatDBRecordsetWrapper::__unserialize()}
+     */
     public function unserialize(string $data): void
     {
         $this->__unserialize(unserialize($data));
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function __serialize(): array
     {
         $data = [];
@@ -619,6 +667,9 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
         return $data;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function __unserialize(array $data): void
     {
         foreach ($data as $property => $value) {
@@ -626,6 +677,11 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
         }
     }
 
+    /**
+     * @param array<mixed> $tree
+     *
+     * @return array<string, mixed>
+     */
     public function marshall(array $tree = [])
     {
         $data = [];
@@ -648,6 +704,9 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
         return $data;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function unmarshall(array $data = [])
     {
         $private_properties = ['row_wrapper_class', 'index_field', 'options'];
@@ -683,7 +742,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      *
      * @param string $name name of the internal property to get
      *
-     * @return array an array of values
+     * @return list<mixed> an array of values
      *
      * @throws SwatDBException if records in this recordset do not have an
      *                         internal value with the specified <i>$name</i>
@@ -719,17 +778,21 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * This is usually the case when there is a foreign key constraint in the
      * database table for the objects in this recordset.
      *
-     * @param string             $name    name of the internal property to load
-     * @param MDB2_Driver_Common $db      database object
-     * @param string             $sql     SQL to execute with placeholder for the set of
-     *                                    internal property values. For example:
-     *                                    <code>select * from Foo where id in (%s)</code>.
-     * @param string             $wrapper the class name of the recordset wrapper to use
-     *                                    for the sub-data-objects
-     * @param string             $type    optional. The MDB2 datatype of the internal property
-     *                                    values. If not specified, 'integer' is used.
+     * @template TSub of SwatDBDataObject|stdClass
      *
-     * @return SwatDBRecordsetWrapper an instance of the wrapper, or null
+     * @param string                                     $name    name of the internal property to load
+     * @param MDB2_Driver_Common                         $db      database object
+     * @param string                                     $sql     SQL to execute with placeholder for the set of
+     *                                                            internal property values. For example:
+     *                                                            <code>select * from Foo where id in (%s)</code>.
+     * @param class-string<SwatDBRecordsetWrapper<TSub>> $wrapper the class name of the recordset wrapper to use
+     *                                                            for the sub-data-objects
+     * @param string                                     $type    optional. The MDB2 datatype of the internal property
+     *                                                            values. If not specified, 'integer' is used.
+     *
+     * @return SwatDBRecordsetWrapper<TSub>|null an instance of the wrapper, or
+     *                                           null if there are no values to
+     *                                           load sub-data-objects for
      */
     public function loadAllSubDataObjects(
         $name,
@@ -765,6 +828,11 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * dataobjects in this recordset.
      *
      * @param string $name name of the property to attach to
+     * @param SwatDBRecordsetWrapper<covariant SwatDBDataObject|stdClass> $sub_data_objects the sub-dataobjects to attach.
+     *                                                                                      Must define an index field.
+     *
+     * @throws SwatDBException if the sub-dataobject recordset has no index
+     *                         field
      */
     public function attachSubDataObjects(
         $name,
@@ -794,23 +862,27 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Efficiently loads sub-recordsets for records in this recordset.
      *
-     * @param string $name          the name of the sub-recordset
-     * @param string $wrapper       the name of the recordset wrapper class to use
-     *                              for the sub-recordsets
-     * @param string $table         the name of the table containing sub-records
-     * @param string $binding_field the name of the binding field in the
-     *                              table containing sub-records. This should
-     *                              be a field that contains index values from
-     *                              this recordset (i.e., a foreign key).
-     * @param string $where         optional additional where clause to apply to the
-     *                              sub-records
-     * @param string $order_by      optional ordering of sub-recordsets
-     * @param string $fields        optional list of fields to return. By default
-     *                              all fields are returned. This can be used to
-     *                              optimize tables with large text fields or a lot
-     *                              of fields that aren't used in this context.
+     * @template TSub of SwatDBDataObject|stdClass
      *
-     * @return SwatDBRecordsetWrapper a wrapper of the sub-recordsets, or null
+     * @param string                                     $name          the name of the sub-recordset
+     * @param class-string<SwatDBRecordsetWrapper<TSub>> $wrapper       the name of the recordset wrapper class to use
+     *                                                                  for the sub-recordsets
+     * @param string                                     $table         the name of the table containing sub-records
+     * @param string                                     $binding_field the name of the binding field in the
+     *                                                                  table containing sub-records. This should
+     *                                                                  be a field that contains index values from
+     *                                                                  this recordset (i.e., a foreign key).
+     * @param string                                     $where         optional additional where clause to apply to the
+     *                                                                  sub-records
+     * @param string                                     $order_by      optional ordering of sub-recordsets
+     * @param string                                     $fields        optional list of fields to return. By default
+     *                                                                  all fields are returned. This can be used to
+     *                                                                  optimize tables with large text fields or a lot
+     *                                                                  of fields that aren't used in this context.
+     *
+     * @return SwatDBRecordsetWrapper<TSub> a wrapper of the sub-recordsets (an
+     *                                      empty wrapper if this recordset is
+     *                                      empty)
      *
      * @throws SwatDBException if this recordset does not define an index
      *                         field
@@ -853,6 +925,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
             $record_ids[] = $record->{$this->index_field};
         }
 
+        // @phpstan-ignore method.notFound (provided by the Datatype module)
         $record_ids = $this->db->implodeArray(
             $record_ids,
             $binding_field->type,
@@ -891,19 +964,20 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Efficiently loads sub-recordsets for records in this recordset.
      *
-     * @param string                 $name          the name of the sub-recordset
-     * @param string                 $wrapper       the name of the recordset wrapper class to use
-     *                                              for the sub-recordsets
-     * @param string                 $binding_field the name of the binding field in the
-     *                                              table containing sub-records. This should
-     *                                              be a field that contains index values from
-     *                                              this recordset (i.e., a foreign key).
-     * @param SwatDBRecordsetWrapper $recordset     the recordset to attach
+     * @template TSub of SwatDBDataObject|stdClass
      *
-     * @return SwatDBRecordsetWrapper a wrapper of the sub-recordsets, or null
+     * @param string                                                                  $name          the name of the sub-recordset
+     * @param class-string<SwatDBRecordsetWrapper<TSub>>|SwatDBRecordsetWrapper<TSub> $wrapper       the name of the recordset wrapper class (or an
+     *                                                                                               instance to copy) to use for the sub-recordsets
+     * @param string                                                                  $binding_field the name of the binding field in the
+     *                                                                                               table containing sub-records. This should
+     *                                                                                               be a field that contains index values from
+     *                                                                                               this recordset (i.e., a foreign key).
+     * @param SwatDBRecordsetWrapper<TSub>                                            $recordset     the recordset to attach
      *
-     * @throws SwatDBException if this recordset does not define an index
-     *                         field
+     * @return SwatDBRecordsetWrapper<TSub> the attached recordset
+     *
+     * @throws SwatDBNoDatabaseException if no database has been set
      */
     public function attachSubRecordset(
         $name,
@@ -951,7 +1025,11 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Gets the index values of the records in this recordset.
      *
-     * @return array the index values of the records in this recordset
+     * @return list<int|string> the index values of the records in this
+     *                          recordset
+     *
+     * @throws SwatDBException if this recordset does not define an index
+     *                         field
      */
     public function getIndexes()
     {
@@ -971,8 +1049,8 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Gets this recordset as an array of objects.
      *
-     * @return array this record set as an array. This gets a copy of the
-     *               internal object array (indexed ordinally).
+     * @return list<TRow> this record set as an array. This gets a copy of the
+     *                    internal object array (indexed ordinally).
      */
     public function getArray()
     {
@@ -982,8 +1060,8 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Retrieves the first object in this recordset.
      *
-     * @return mixed the first object or null if there are no objects in this
-     *               recordset
+     * @return TRow|null the first object or null if there are no objects in
+     *                   this recordset
      */
     public function getFirst()
     {
@@ -999,8 +1077,8 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Retrieves the last object in this recordset.
      *
-     * @return mixed the last object or null if there are no objects in this
-     *               recordset
+     * @return TRow|null the last object or null if there are no objects in
+     *                   this recordset
      */
     public function getLast()
     {
@@ -1024,12 +1102,12 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * $value = (isset($set['index'])) ? $set['index'] : null;
      * </code>
      *
-     * @param mixed $index the offset for which to get the record. If this
-     *                     recordset has a defined index field, the offset is
-     *                     an index value. Otherwise, the offset is an
-     *                     ordinal value.
+     * @param int|string $index the offset for which to get the record. If this
+     *                          recordset has a defined index field, the offset
+     *                          is an index value. Otherwise, the offset is an
+     *                          ordinal value.
      *
-     * @return mixed the record object or null if not found
+     * @return TRow|null the record object or null if not found
      */
     public function getByIndex($index)
     {
@@ -1045,9 +1123,13 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * $set[] = $new_record;
      * </code>
      *
-     * @param SwatDBDataObject $object the object to add. If this recordset has
-     *                                 a row wrapper class defined, the object
-     *                                 must be an instance of that class.
+     * @param SwatDBDataObject&TRow $object the object to add. If this
+     *                                      recordset has a row wrapper class
+     *                                      defined, the object must be an
+     *                                      instance of that class.
+     *
+     * @throws UnexpectedValueException if the object is not an instance of
+     *                                  the row wrapper class
      */
     public function add(SwatDBDataObject $object)
     {
@@ -1057,7 +1139,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Removes a record from this recordset.
      *
-     * @param SwatDBDataObject $remove_object the record to remove
+     * @param SwatDBDataObject&TRow $remove_object the record to remove
      */
     public function remove(SwatDBDataObject $remove_object)
     {
@@ -1093,10 +1175,10 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * unset($set[$index]);
      * </code>
      *
-     * @param mixed $index the offset of the record to remove. If this
-     *                     recordset has a defined index field, the offset is
-     *                     an index value. Otherwise, the offset is an
-     *                     ordinal value.
+     * @param int|string $index the offset of the record to remove. If this
+     *                          recordset has a defined index field, the offset
+     *                          is an index value. Otherwise, the offset is an
+     *                          ordinal value.
      */
     public function removeByIndex($index)
     {
@@ -1139,7 +1221,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      *
      * @param string $name name of the property to get
      *
-     * @return array an array of values
+     * @return list<mixed> an array of values
      *
      * @throws SwatDBException if records in this recordset do not have a
      *                         property with the specified <i>$name</i>
@@ -1172,12 +1254,12 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * The database is automatically set for all recordable records of this
      * recordset.
      *
-     * @param MDB2_Driver_Common $db  the database driver to use for this
-     *                                recordset
-     * @param array              $set optional array of objects passed through
-     *                                recursive call containing all objects that
-     *                                have been set already. Prevents infinite
-     *                                recursion.
+     * @param MDB2_Driver_Common  $db  the database driver to use for this
+     *                                 recordset
+     * @param array<string, true> $set optional array of object hashes passed
+     *                                 through recursive call containing all
+     *                                 objects that have been set already.
+     *                                 Prevents infinite recursion.
      */
     public function setDatabase(MDB2_Driver_Common $db, array $set = [])
     {
@@ -1209,6 +1291,10 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * Deleting is performed before adding incase a new row with the same
      * values as a deleted row is added. For example, a binding is removed and
      * an identical binding is added.
+     *
+     * @throws SwatDBNoDatabaseException if no database has been set
+     * @throws Throwable                 if saving any record fails. The
+     *                                   transaction is rolled back first.
      */
     public function save()
     {
@@ -1245,8 +1331,9 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * method performs N queries where N is the size of the passed array of
      * object indexes.
      *
-     * @param array $object_indexes the index field values of the records to
-     *                              load into this recordset
+     * @param array<int|string> $object_indexes the index field values of the
+     *                                          records to load into this
+     *                                          recordset
      *
      * @return bool true if all records loaded properly and false if one
      *              or more records could not be loaded. If any records

@@ -28,8 +28,8 @@ class SwatDBTransaction extends SwatObject
     /**
      * Begins a new database transaction.
      *
-     * @param MDB2_Driver_Common the database connection to perform the
-     *                            transaction with
+     * @param MDB2_Driver_Common $db the database connection to perform the
+     *                               transaction with
      */
     public function __construct(MDB2_Driver_Common $db)
     {
