@@ -66,7 +66,7 @@ class SwatRadioNoteBook extends SwatInputControl implements SwatUIParent
      * Note: This is the only way to add a SwatNoteBookChild that is not a
      *       SwatNoteBookPage.
      *
-     * @param SwatNoteBookChild&SwatObject $child the notebook child to add
+     * @param SwatNoteBookChild&SwatUIObject $child the notebook child to add
      *
      * @throws SwatInvalidClassException if the given object is not an instance
      *                                   of SwatNoteBookChild
