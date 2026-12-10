@@ -73,4 +73,9 @@ Translations are in `po/` (source) and `locale/` (compiled). `SwatI18N*` classes
 - Integration tests need Docker or OrbStack running for the `compose.yaml` Postgres. **If Docker isn't running, stop and ask the user to start it.** Don't use a nix, Homebrew or other ad-hoc Postgres.
 - `SWATDB_TEST_DSN` (an MDB2-style DSN) defaults in `phpunit.dist.xml` to the compose database. A real environment variable overrides it, or copy the file to `phpunit.xml` (git-ignored). A missing database fails the run; it doesn't skip.
 - Each integration test **drops and recreates the `swatdb_test` schema**. Never point the DSN at a database with real data.
+- **Every test class needs coverage metadata.** `phpunit.dist.xml` sets `requireCoverageMetadata="true"`, so a test with no coverage target is reported as risky ("does not define a code coverage target"). Risky tests don't currently fail the run, so check the output rather than relying on the exit code. Use PHPUnit attributes (not `@covers` annotations):
+  - `#[CoversClass(SwatDBField::class)]` on the test class, one per class under test, when the tests exercise the class broadly.
+  - `#[CoversMethod(SwatString::class, 'toList')]` when the tests target specific methods of a larger class. List every method the tests call.
+  - `#[CoversNothing]` only for tests that deliberately contribute no coverage.
+  - `#[UsesClass(...)]` for helper classes the test runs but doesn't target. It's only needed if `beStrictAboutCoverageMetadata` is turned on, which it isn't yet.
 - Tests tagged `#[Group('mdb2')]` assert MDB2-specific behaviour and are expected to be rewritten when MDB2 is replaced by PDO. `SwatDBIntegrationTestCase::connect()` is the single seam to change for that swap.

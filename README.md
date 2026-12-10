@@ -95,3 +95,23 @@ composer test:all
 ```
 
 To generate a code coverage report, run `composer test:coverage`.
+
+### Writing tests
+
+Every test class must declare what it covers, using PHPUnit attributes.
+`phpunit.dist.xml` sets `requireCoverageMetadata="true"`, so a test with no
+coverage target is reported as risky and its coverage can't be attributed.
+
+```php
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+
+#[CoversClass(SwatDBField::class)]
+class SwatDBFieldTest extends TestCase {}
+
+// or, when only some methods of a larger class are tested:
+#[CoversMethod(SwatString::class, 'toList')]
+class SwatStringTest extends TestCase {}
+```
+
+Use `#[CoversNothing]` for tests that deliberately contribute no coverage.
