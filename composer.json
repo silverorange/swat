@@ -62,6 +62,10 @@
     "silverorange/mdb2_driver_pgsql": "^2.3",
     "staabm/annotate-pull-request-from-checkstyle": "^1.8"
   },
+  "suggest": {
+    "ext-pcov": "Fast code coverage driver for composer test:coverage",
+    "ext-xdebug": "Alternative code coverage driver for composer test:coverage"
+  },
   "autoload": {
     "classmap": [
       "Swat/",
