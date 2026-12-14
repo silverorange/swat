@@ -199,9 +199,15 @@ class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
     #[Test]
     public function loadRequiresRecordableRowWrapperClass(): void
     {
-        $wrapper = new SwatDBDefaultRecordsetWrapper();
+        $wrapper = new class extends SwatDBDefaultRecordsetWrapper {
+            protected function init()
+            {
+                parent::init();
+                $this->row_wrapper_class = stdClass::class;
+            }
+        };
 
-        $this->expectException(Throwable::class);
+        $this->expectException(SwatInvalidClassException::class);
 
         $wrapper->load([1]);
     }
@@ -281,7 +287,7 @@ class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
     }
 
     #[Test]
-    public function loadAllSubRecordsetsHonoursWhereAndOrderBy(): void
+    public function loadAllSubRecordsetsHonoursWhere(): void
     {
         $products = $this->queryProducts('select * from product where id = 1');
 
@@ -290,7 +296,23 @@ class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
             SwatDBTestNoteWrapper::class,
             'product_note',
             'product',
-            "body <> 'nothing'",
+            "body <> 'crisp'",
+        );
+
+        $this->assertSame(['sweet'], $products[1]->notes->getPropertyValues('body'));
+    }
+
+    #[Test]
+    public function loadAllSubRecordsetsHonoursOrderBy(): void
+    {
+        $products = $this->queryProducts('select * from product where id = 1');
+
+        $products->loadAllSubRecordsets(
+            'notes',
+            SwatDBTestNoteWrapper::class,
+            'product_note',
+            'product',
+            null,
             'body desc',
         );
 
