@@ -111,14 +111,14 @@ class SwatDBRecordsetWrapperTest extends TestCase
     }
 
     #[Test]
-    public function replacingIndexedRecordSetsItsIndexValue(): void
+    public function replacingIndexedRecordKeepsReplacementOwnIndexValue(): void
     {
         $products = $this->createProducts();
         $replacement = new SwatDBTestProduct(['title' => 'Blueberry']);
 
         $products[2] = $replacement;
 
-        $this->assertSame(2, $replacement->id);
+        $this->assertNull($replacement->id, 'replacement is not given the original id');
         $this->assertSame($replacement, $products[2]);
         $this->assertCount(3, $products);
         $this->assertTrue($products->isModified(), 'replaced record is queued for deletion');

@@ -108,22 +108,20 @@ class SwatDBRecordsetWrapperPersistenceTest extends SwatDBIntegrationTestCase
     }
 
     #[Test]
-    public function replacingAnIndexedRecordDeletesTheOriginalRow(): void
+    public function replacingAnIndexedRecordDeletesOriginalAndInsertsReplacement(): void
     {
         $products = $this->queryProducts('select * from product where id = 1');
 
         $replacement = new SwatDBTestProduct();
         $replacement->title = 'Replacement';
+        $replacement->category = 1;
         $products[1] = $replacement;
 
         $products->save();
 
-        // Current behaviour (arguably a bug): the replacement is given the
-        // old index value (id = 1), the original record is queued for
-        // deletion, and saving deletes row 1 and then runs an UPDATE against
-        // the now-missing row 1. The replacement is never inserted.
         $this->assertSame(0, $this->countRows('product', 'id = 1'));
-        $this->assertSame(0, $this->countRows('product', "title = 'Replacement'"));
+        $this->assertSame(1, $this->countRows('product', "title = 'Replacement'"));
+        $this->assertSame($replacement, $products[$replacement->id]);
     }
 
     #[Test]

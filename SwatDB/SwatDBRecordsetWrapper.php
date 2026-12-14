@@ -453,17 +453,15 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
                 $this->removed_objects[] = $this->objects[$offset];
                 $this->objects[$offset] = $value;
             } else {
-                $index_field = $this->index_field;
+                // queue the original for deletion and swap the replacement
+                // into the ordinal array. The replacement keeps its own index
+                // value (none if it is new) so that saving inserts or updates
+                // it rather than updating the row being deleted.
+                $original = $this->objects_by_index[$offset];
+                $this->removed_objects[] = $original;
 
-                // update object index field value
-                $value->{$index_field} = $offset;
-
-                // find and replace ordinally indexed objects
-                foreach ($this->objects as $key => $object) {
-                    if ($object->{$index_field} === $value->{$index_field}) {
-                        $this->removed_objects[] = $object;
-                        $this->objects[$key] = $value;
-                    }
+                foreach (array_keys($this->objects, $original, true) as $key) {
+                    $this->objects[$key] = $value;
                 }
 
                 // add object to indexed array
