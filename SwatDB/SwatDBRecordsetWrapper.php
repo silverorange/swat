@@ -552,11 +552,9 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * an index value, this gets the index value. Otherwise this gets the
      * ordinal position of the record in this recordset.
      *
-     * @return int the key of the current record. Note: the native return type
-     *             is <code>int</code>, but index field values that are
-     *             strings are not valid here.
+     * @return int|string the key of the current record
      */
-    public function key(): int
+    public function key(): int|string
     {
         if (
             $this->index_field !== null

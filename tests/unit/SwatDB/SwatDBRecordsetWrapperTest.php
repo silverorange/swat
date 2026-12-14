@@ -532,6 +532,27 @@ class SwatDBRecordsetWrapperTest extends TestCase
         $this->createProducts()->loadAllSubRecordsets('notes', SwatDBTestNoteWrapper::class, 'product_note', 'product');
     }
 
+    #[Test]
+    public function iteratingStringIndexedRecordsYieldsStringKeys(): void
+    {
+        $products = new class extends SwatDBTestProductWrapper {
+            protected function init()
+            {
+                parent::init();
+                $this->index_field = 'title';
+            }
+        };
+        $products->add(new SwatDBTestProduct(['id' => 1, 'title' => 'apple']));
+        $products->add(new SwatDBTestProduct(['id' => 2, 'title' => 'banana']));
+
+        $keys = [];
+        foreach ($products as $key => $product) {
+            $keys[] = $key;
+        }
+
+        $this->assertSame(['apple', 'banana'], $keys);
+    }
+
     /**
      * @template T of SwatDBRecordsetWrapper
      *
