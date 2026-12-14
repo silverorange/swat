@@ -115,9 +115,7 @@ class SwatDBStoredProcTest extends SwatDBIntegrationTestCase
     #[Test]
     public function executeStoredProcOneReturnsSingleValue(): void
     {
-        // current() on an object is deprecated as of PHP 8.1; suppress so the
-        // assertion is about the return value
-        $value = @SwatDB::executeStoredProcOne($this->db, 'add_numbers', [2, 3]);
+        $value = SwatDB::executeStoredProcOne($this->db, 'add_numbers', [2, 3]);
 
         $this->assertSame(5, $value);
     }
@@ -125,7 +123,7 @@ class SwatDBStoredProcTest extends SwatDBIntegrationTestCase
     #[Test]
     public function executeStoredProcOneAcceptsScalarParameter(): void
     {
-        $value = @SwatDB::executeStoredProcOne($this->db, 'get_products_in_category', 3);
+        $value = SwatDB::executeStoredProcOne($this->db, 'get_products_in_category', 3);
 
         // first column of the first row
         $this->assertSame(4, $value);
