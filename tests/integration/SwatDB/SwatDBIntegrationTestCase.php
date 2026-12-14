@@ -78,7 +78,7 @@ abstract class SwatDBIntegrationTestCase extends TestCase
     {
         $db = SwatDB::connect($dsn);
 
-        $db->options['portability'] ^= MDB2_PORTABILITY_EMPTY_TO_NULL;
+        $db->options['portability'] &= ~MDB2_PORTABILITY_EMPTY_TO_NULL;
 
         SwatDB::exec($db, 'set search_path to ' . self::SCHEMA);
 
