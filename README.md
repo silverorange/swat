@@ -94,7 +94,9 @@ a different database, set `SWATDB_TEST_DSN` in your environment or copy
 composer test:all
 ```
 
-To generate a code coverage report, run `composer test:coverage`.
+To generate a code coverage report, run `composer test:coverage`. Like
+`composer test:integration`, it starts the Docker database for the run and
+stops it afterwards.
 
 ### Writing tests
 
