@@ -71,7 +71,7 @@ Start it, run the tests, and stop it with a single command:
 composer test:integration
 ```
 
-Or manage the database yourself (`composer test:all` runs both suites):
+Or manage the database yourself:
 
 ```sh
 composer db:up
@@ -88,15 +88,19 @@ a different database, set `SWATDB_TEST_DSN` in your environment or copy
 > The `swatdb_test` schema in the target database is dropped and recreated
 > before every test. Use a throwaway database.
 
-### All tests
+### Code coverage
 
 ```sh
-composer test:all
+composer test:coverage
 ```
 
-To generate a code coverage report, run `composer test:coverage`. Like
+This runs both suites with coverage and serves the HTML report. Like
 `composer test:integration`, it starts the Docker database for the run and
-stops it afterwards.
+stops it afterwards. It uses [pcov](https://github.com/krakjoe/pcov) if it is
+installed (faster), and otherwise falls back to Xdebug.
+
+On pull requests, CI reports the coverage, and its change since the latest
+`master` build, in the job summary of the "PHP Tests" check.
 
 ### Writing tests
 

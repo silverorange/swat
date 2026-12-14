@@ -74,6 +74,9 @@ jobs:
   phpunit:
     name: PHP Tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # to download the coverage baseline from master
     services:
       postgres:
         image: postgres:14
@@ -93,6 +96,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-php
+        with:
+          coverage: pcov
       - name: Run PHPUnit tests
         shell: bash
         run: |
@@ -103,6 +108,31 @@ jobs:
         if: always()
         shell: bash
         run: php .github/scripts/annotate-junit.php build/logs/junit.xml
+
+      - name: Download coverage baseline from master
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Best effort: the baseline may not exist yet (or may have expired)
+          run_id=$(gh run list --workflow master-coverage.yml --branch master \
+            --status success --limit 1 --json databaseId \
+            --jq '.[0].databaseId' || true)
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --name coverage-master \
+              --dir build/baseline || true
+          fi
+
+      - name: Report coverage
+        if: always()
+        shell: bash
+        run: |
+          baseline=build/baseline/clover.xml
+          [ -f "$baseline" ] || baseline=""
+          php .github/scripts/coverage-report.php build/logs/clover.xml $baseline \
+            >> "$GITHUB_STEP_SUMMARY"
 
   all-checks:
     name: All Checks

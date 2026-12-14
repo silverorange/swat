@@ -29,12 +29,6 @@
             <directory suffix=".php">SwatI18N</directory>
         </include>
     </source>
-    <coverage>
-        <report>
-            <html outputDirectory="build/coverage" />
-            <clover outputFile="build/logs/clover.xml" />
-        </report>
-    </coverage>
     <logging>
         <junit outputFile="build/logs/junit.xml" />
     </logging>

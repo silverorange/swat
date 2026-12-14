@@ -1,5 +1,10 @@
 name: 'Setup PHP'
 description: 'Set up PHP, composer, and install dependencies'
+inputs:
+  coverage:
+    description: 'Code coverage driver to install (pcov, xdebug or none)'
+    required: false
+    default: 'none'
 runs:
   using: composite
   steps:
@@ -8,6 +13,9 @@ runs:
       with:
         php-version: '8.2'
         extensions: pdo_pgsql, pgsql
+        coverage: ${{ inputs.coverage }}
+        # only used when the coverage input is pcov; Swat has no src/lib/app
+        ini-values: pcov.directory=., pcov.exclude="~vendor~"
 
     - name: Get composer cache directory
       id: composer-cache
