@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0cc9add3b43a3df97d45bb0d1b752011",
+    "content-hash": "fe73426812d063f9b62586864157b0af",
     "packages": [
         {
             "name": "league/climate",
@@ -5203,6 +5203,8 @@
         "ext-pcre": "*"
     },
     "platform-dev": {
+        "ext-pdo_pgsql": "*",
+        "ext-pgsql": "*",
         "ext-simplexml": "*"
     },
     "plugin-api-version": "2.11.0"

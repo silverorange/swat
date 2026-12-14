@@ -52,6 +52,8 @@
     "silverorange/yui": "^1.0.13"
   },
   "require-dev": {
+    "ext-pdo_pgsql": "*",
+    "ext-pgsql": "*",
     "ext-simplexml": "*",
     "friendsofphp/php-cs-fixer": "3.88.2",
     "phpstan/phpstan": "^2.2",
