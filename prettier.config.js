@@ -9,6 +9,12 @@ const config = {
   plugins: ['@prettier/plugin-xml'],
   overrides: [
     {
+      files: '*.md',
+      options: {
+        proseWrap: 'never'
+      }
+    },
+    {
       files: '*.xml',
       options: {
         tabWidth: 4,

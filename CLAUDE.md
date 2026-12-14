@@ -11,7 +11,8 @@ Swat is a PHP 8.2+ web UI toolkit (LGPL), not a full-stack framework. It builds 
 ```sh
 composer test                      # unit tests only (alias for test:unit)
 composer test:integration          # start compose Postgres, run Integration suite, stop it
-composer test:coverage             # both suites with coverage (starts/stops Postgres), then serves the report
+composer test:coverage             # both suites with coverage (starts/stops Postgres), HTML report in build/coverage
+composer test:coverage:serve       # same, then serves the report with npx serve
 composer phpstan                   # static analysis
 composer phpcs / phpcs:fix         # php-cs-fixer check / fix
 pnpm format / format:fix           # prettier for non-PHP files (md, js, css, yaml, xml)
@@ -60,13 +61,13 @@ Translations are in `po/` (source) and `locale/` (compiled). `SwatI18N*` classes
 ### Other conventions
 
 - **Vim fold markers are an old convention.** Remove them from any file you touch, and never add them, even where the surrounding code is full of them. In PHP that means the `// {{{ protected function foo()` and `// }}}` lines around methods; drop them outright, since they only repeat the signature, and let `composer phpcs:fix` close up the blank lines. In Swat UI XML, keep each section's name (if it exists) as a plain comment (`<!-- {{{ Items -->` becomes `<!-- Items -->`) and drop the `<!-- }}} -->` closers.
+- **Markdown uses unwrapped paragraphs.** Write each paragraph as a single long line, don't hard-wrap at 80 columns. Prettier enforces this for `*.md` (`proseWrap: 'never'`), so `pnpm format:fix` will unwrap any wrapped prose.
 - **PHP named arguments.** Name the arguments of a method call that passes three or more, or two of the same type, e.g.:
   ```php
   $this->doSomething(kind: 'type', title: $title, list_id: $list_id);
   SomeClass::removePrefix(path: $key, prefix: $root);
   ```
-  A call that passes one argument, or two of different types, is written positionally. Arguments that fill a variadic parameter cannot be named, so they stay positional.
-  This applies only to calls you are writing or already changing. Don't go back and convert existing calls elsewhere just to satisfy the rule, and don't flag unchanged code for it in reviews.
+  A call that passes one argument, or two of different types, is written positionally. Arguments that fill a variadic parameter cannot be named, so they stay positional. This applies only to calls you are writing or already changing. Don't go back and convert existing calls elsewhere just to satisfy the rule, and don't flag unchanged code for it in reviews.
 
 ## Testing
 

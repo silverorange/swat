@@ -62,10 +62,7 @@ composer test:unit
 
 ### Integration tests
 
-The SwatDB integration tests run against a real PostgreSQL database. The
-`compose.yaml` file in the root of this repository provides one using
-[Docker](https://www.docker.com/) (or [OrbStack](https://orbstack.dev/)).
-Start it, run the tests, and stop it with a single command:
+The SwatDB integration tests run against a real PostgreSQL database. The `compose.yaml` file in the root of this repository provides one using [Docker](https://www.docker.com/) (or [OrbStack](https://orbstack.dev/)). Start it, run the tests, and stop it with a single command:
 
 ```sh
 composer test:integration
@@ -79,14 +76,11 @@ composer db:up
 composer db:down
 ```
 
-The database connection is set by the `SWATDB_TEST_DSN` environment variable,
-which defaults in `phpunit.dist.xml` to the database in `compose.yaml`. To use
-a different database, set `SWATDB_TEST_DSN` in your environment or copy
-`phpunit.dist.xml` to `phpunit.xml` and edit it.
+The database connection is set by the `SWATDB_TEST_DSN` environment variable, which defaults in `phpunit.dist.xml` to the database in `compose.yaml`. To use a different database, set `SWATDB_TEST_DSN` in your environment or copy `phpunit.dist.xml` to `phpunit.xml` and edit it.
 
 > [!WARNING]
-> The `swatdb_test` schema in the target database is dropped and recreated
-> before every test. Use a throwaway database.
+>
+> The `swatdb_test` schema in the target database is dropped and recreated before every test. Use a throwaway database.
 
 ### Code coverage
 
@@ -94,19 +88,15 @@ a different database, set `SWATDB_TEST_DSN` in your environment or copy
 composer test:coverage
 ```
 
-This runs both suites with coverage and serves the HTML report. Like
-`composer test:integration`, it starts the Docker database for the run and
-stops it afterwards. It uses [pcov](https://github.com/krakjoe/pcov) if it is
-installed (faster), and otherwise falls back to Xdebug.
+This runs both suites with coverage and writes the HTML report to `build/coverage`. Like `composer test:integration`, it starts the Docker database for the run and stops it afterwards. It uses [pcov](https://github.com/krakjoe/pcov) if it is installed (faster), and otherwise falls back to Xdebug.
 
-On pull requests, CI reports the coverage, and its change since the latest
-`master` build, in the job summary of the "PHP Tests" check.
+To also serve the HTML report when the run finishes, use `composer test:coverage:serve`.
+
+On pull requests, CI reports the coverage, and its change since the latest `master` build, in the job summary of the "PHP Tests" check.
 
 ### Writing tests
 
-Every test class must declare what it covers, using PHPUnit attributes.
-`phpunit.dist.xml` sets `requireCoverageMetadata="true"`, so a test with no
-coverage target is reported as risky and its coverage can't be attributed.
+Every test class must declare what it covers, using PHPUnit attributes. `phpunit.dist.xml` sets `requireCoverageMetadata="true"`, so a test with no coverage target is reported as risky and its coverage can't be attributed.
 
 ```php
 use PHPUnit\Framework\Attributes\CoversClass;
