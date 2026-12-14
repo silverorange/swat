@@ -10,7 +10,7 @@ Swat is a PHP 8.2+ web UI toolkit (LGPL), not a full-stack framework. It builds 
 
 ```sh
 composer test                      # unit tests only (alias for test:unit)
-composer test:integration:docker   # start compose Postgres, run Integration suite, stop it
+composer test:integration          # start compose Postgres, run Integration suite, stop it
 composer test:all                  # both suites (DB must already be up: composer db:up)
 composer phpstan                   # static analysis
 composer phpcs / phpcs:fix         # php-cs-fixer check / fix

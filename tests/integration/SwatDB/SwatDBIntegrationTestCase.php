@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  * SWATDB_TEST_DSN (an MDB2-style DSN) to point at it:
  *
  *     docker compose up -d --wait
- *     composer test:integration
+ *     ./vendor/bin/phpunit --no-coverage --testsuite Integration
  *
  * To use a different database, set SWATDB_TEST_DSN in the environment or in
  * a local phpunit.xml.

@@ -68,14 +68,14 @@ The SwatDB integration tests run against a real PostgreSQL database. The
 Start it, run the tests, and stop it with a single command:
 
 ```sh
-composer test:integration:docker
+composer test:integration
 ```
 
-Or manage the database yourself:
+Or manage the database yourself (`composer test:all` runs both suites):
 
 ```sh
 composer db:up
-composer test:integration
+./vendor/bin/phpunit --no-coverage --testsuite Integration
 composer db:down
 ```
 

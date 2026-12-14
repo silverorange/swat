@@ -1,7 +1,7 @@
 # Local database for the SwatDB integration tests.
 #
 #   docker compose up -d --wait
-#   composer test:integration
+#   ./vendor/bin/phpunit --no-coverage --testsuite Integration
 #   docker compose down
 
 services:

@@ -89,8 +89,7 @@
     "test": "@test:unit",
     "test:all": "./vendor/bin/phpunit --no-coverage --no-logging",
     "test:unit": "./vendor/bin/phpunit --no-coverage --no-logging --testsuite Unit",
-    "test:integration": "./vendor/bin/phpunit --no-coverage --no-logging --testsuite Integration",
-    "test:integration:docker": "composer db:up && { composer test:integration; status=$?; composer db:down; exit $status; }",
+    "test:integration": "docker compose up -d --wait && ./vendor/bin/phpunit --no-coverage --no-logging --testsuite Integration; status=$?; docker compose down; exit $status",
     "test:ci": "./vendor/bin/phpunit --no-coverage",
     "test:coverage": "rm -rf ./build && XDEBUG_MODE=coverage ./vendor/bin/phpunit && npx serve build/coverage"
   }
