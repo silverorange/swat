@@ -105,7 +105,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
      * in this array are deleted from the database. This array is indexed
      * numerically.
      *
-     * @var list<TRow>
+     * @var array<int, TRow>
      */
     private $removed_objects = [];
 
@@ -857,7 +857,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Efficiently loads sub-recordsets for records in this recordset.
      *
-     * @template TSub of SwatDBDataObject|stdClass
+     * @template TSub of SwatDBDataObject
      *
      * @param string                                     $name          the name of the sub-recordset
      * @param class-string<SwatDBRecordsetWrapper<TSub>> $wrapper       the name of the recordset wrapper class to use
@@ -958,7 +958,7 @@ abstract class SwatDBRecordsetWrapper extends SwatObject implements
     /**
      * Efficiently loads sub-recordsets for records in this recordset.
      *
-     * @template TSub of SwatDBDataObject|stdClass
+     * @template TSub of SwatDBDataObject
      *
      * @param string                                                                  $name          the name of the sub-recordset
      * @param class-string<SwatDBRecordsetWrapper<TSub>>|SwatDBRecordsetWrapper<TSub> $wrapper       the name of the recordset wrapper class (or an
