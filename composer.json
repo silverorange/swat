@@ -52,12 +52,19 @@
     "silverorange/yui": "^1.0.13"
   },
   "require-dev": {
+    "ext-pdo_pgsql": "*",
+    "ext-pgsql": "*",
     "ext-simplexml": "*",
     "friendsofphp/php-cs-fixer": "3.88.2",
     "phpstan/phpstan": "^2.2",
     "phpunit/phpunit": "^11.5",
     "rector/rector": "^2.5",
+    "silverorange/mdb2_driver_pgsql": "^2.3",
     "staabm/annotate-pull-request-from-checkstyle": "^1.8"
+  },
+  "suggest": {
+    "ext-pcov": "Fast code coverage driver for composer test:coverage",
+    "ext-xdebug": "Alternative code coverage driver for composer test:coverage"
   },
   "autoload": {
     "classmap": [
@@ -75,6 +82,8 @@
     "sort-packages": true
   },
   "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
     "phpcs": "./vendor/bin/php-cs-fixer check -v",
     "phpcs:ci": "./vendor/bin/php-cs-fixer check --config=.php-cs-fixer.php --no-interaction --show-progress=none --using-cache=no --format=checkstyle",
     "phpcs:fix": "./vendor/bin/php-cs-fixer fix -v",
@@ -83,8 +92,14 @@
     "phpstan:ci": "./vendor/bin/phpstan analyze --no-progress --memory-limit 2G --error-format=github",
     "rector": "./vendor/bin/rector --dry-run",
     "rector:fix": "./vendor/bin/rector",
-    "test": "./vendor/bin/phpunit --no-coverage --no-logging",
-    "test:ci": "./vendor/bin/phpunit --no-coverage",
-    "test:coverage": "rm -rf ./build && XDEBUG_MODE=coverage ./vendor/bin/phpunit && npx serve build/coverage"
+    "test": "@test:unit",
+    "test:unit": "./vendor/bin/phpunit --no-coverage --no-logging --testsuite Unit",
+    "test:integration": "docker compose up -d --wait && ./vendor/bin/phpunit --no-coverage --no-logging --testsuite Integration; status=$?; docker compose down; exit $status",
+    "test:ci": "./vendor/bin/phpunit --coverage-clover build/logs/clover.xml",
+    "test:coverage": "rm -rf ./build && docker compose up -d --wait && XDEBUG_MODE=coverage ./vendor/bin/phpunit --coverage-html build/coverage; status=$?; docker compose down; exit $status",
+    "test:coverage:serve": [
+      "@test:coverage",
+      "npx serve build/coverage"
+    ]
   }
 }

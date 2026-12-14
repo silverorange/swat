@@ -36,8 +36,7 @@
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  *
  * @template TEnumClass of \UnitEnum
- * @template TEnumClassString of class-string<TEnumClass>
- * @template TEnumMap of array<string, TEnumClassString>
+ * @template TEnumMap of array<string, class-string<TEnumClass>>
  */
 class SwatDBEnumMapper
 {
@@ -160,7 +159,7 @@ class SwatDBEnumMapper
      * For backed enums, the `::from()` method is used.  For unit enums, the string value
      * is assumed to be the actual enum case name.
      *
-     * @param TEnumClassString $classname
+     * @param class-string<TEnumClass> $classname
      *
      * @return TEnumClass
      *
@@ -181,7 +180,10 @@ class SwatDBEnumMapper
         // handle backed enums
         if ($reflection->isBacked()) {
             try {
-                return $classname::from($value);
+                /** @var class-string<BackedEnum> $backed_classname */
+                $backed_classname = $classname;
+
+                return $backed_classname::from($value);
             } catch (ValueError $e) {
                 throw new SwatDBException(
                     sprintf(
