@@ -117,8 +117,22 @@ class SwatException extends Exception
         set_exception_handler([$class, 'handle']);
     }
 
-    public function __construct($message = null, $code = 0)
-    {
+    /**
+     * Creates a new exception.
+     *
+     * @param string|Throwable|null $message  the message of the exception, or a
+     *                                        throwable to wrap. A wrapped
+     *                                        throwable provides the code and
+     *                                        becomes the previous exception, so
+     *                                        the other arguments are ignored.
+     * @param int                   $code     the code of the exception
+     * @param Throwable|null        $previous the exception that led to this one
+     */
+    public function __construct(
+        $message = '',
+        $code = 0,
+        ?Throwable $previous = null,
+    ) {
         if (is_object($message) && $message instanceof Throwable) {
             $e = $message;
             $message = $e->getMessage();
@@ -132,7 +146,8 @@ class SwatException extends Exception
             $this->backtrace = $e->getTrace();
             $this->class = get_class($e);
         } else {
-            parent::__construct($message, $code);
+            // Subclasses pass on their own default message, which is null.
+            parent::__construct($message ?? '', $code, $previous);
             $this->backtrace = $this->getTrace();
             $this->class = get_class($this);
         }

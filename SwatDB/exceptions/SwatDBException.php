@@ -8,6 +8,14 @@
  */
 class SwatDBException extends SwatException
 {
+    /**
+     * Creates a new database exception.
+     *
+     * @param PEAR_Error|string|Throwable|null $message the message of the
+     *                                                  exception, or an error
+     *                                                  or throwable to wrap
+     * @param int                              $code    the code of the exception
+     */
     public function __construct($message = null, $code = 0)
     {
         if (is_object($message) && $message instanceof PEAR_Error) {
