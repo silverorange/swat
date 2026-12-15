@@ -32,6 +32,12 @@
  * only filter one parameter. Use multiple <i>@sensitive</i> documentation tags
  * to filter multiple parameters in a single method.
  *
+ * The tag only filters the output of SwatException itself. The traces returned
+ * by getTrace() and getPrevious(), and the string PHP makes of an exception,
+ * are not filtered, and error trackers read those. To keep sensitive data out
+ * of them too, set zend.exception_ignore_args to On in production and mark the
+ * parameter with PHP's #[\SensitiveParameter] attribute.
+ *
  * @copyright 2004-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  */
@@ -117,19 +123,37 @@ class SwatException extends Exception
         set_exception_handler([$class, 'handle']);
     }
 
-    public function __construct($message = null, $code = 0)
-    {
+    /**
+     * Creates a new exception.
+     *
+     * @param string|Throwable|null $message  the message of the exception, or a
+     *                                        throwable to wrap. A wrapped
+     *                                        throwable provides the code and
+     *                                        becomes the previous exception, so
+     *                                        the other arguments are ignored.
+     * @param int                   $code     the code of the exception
+     * @param Throwable|null        $previous the exception that led to this one
+     */
+    public function __construct(
+        $message = '',
+        $code = 0,
+        ?Throwable $previous = null,
+    ) {
         if (is_object($message) && $message instanceof Throwable) {
             $e = $message;
             $message = $e->getMessage();
             $code = $e->getCode();
-            parent::__construct($message, $code);
+            // Error trackers read getTrace(), which is final and describes
+            // where this wrapper was created. They need the wrapped exception
+            // to report where the error was thrown.
+            parent::__construct($message, $code, $e);
             $this->file = $e->getFile();
             $this->line = $e->getLine();
             $this->backtrace = $e->getTrace();
             $this->class = get_class($e);
         } else {
-            parent::__construct($message, $code);
+            // Subclasses pass on their own default message, which is null.
+            parent::__construct($message ?? '', $code, $previous);
             $this->backtrace = $this->getTrace();
             $this->class = get_class($this);
         }
