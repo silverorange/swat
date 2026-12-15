@@ -32,6 +32,12 @@
  * only filter one parameter. Use multiple <i>@sensitive</i> documentation tags
  * to filter multiple parameters in a single method.
  *
+ * The tag only filters the output of SwatException itself. The traces returned
+ * by getTrace() and getPrevious(), and the string PHP makes of an exception,
+ * are not filtered, and error trackers read those. To keep sensitive data out
+ * of them too, set zend.exception_ignore_args to On in production and mark the
+ * parameter with PHP's #[\SensitiveParameter] attribute.
+ *
  * @copyright 2004-2016 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  */
