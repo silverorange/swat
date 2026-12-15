@@ -123,7 +123,10 @@ class SwatException extends Exception
             $e = $message;
             $message = $e->getMessage();
             $code = $e->getCode();
-            parent::__construct($message, $code);
+            // Error trackers read getTrace(), which is final and describes
+            // where this wrapper was created. They need the wrapped exception
+            // to report where the error was thrown.
+            parent::__construct($message, $code, $e);
             $this->file = $e->getFile();
             $this->line = $e->getLine();
             $this->backtrace = $e->getTrace();
