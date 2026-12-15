@@ -239,7 +239,7 @@ class SwatNavBar extends SwatControl implements Countable
             $count = count($this);
 
             throw new SwatException(
-                printf(
+                sprintf(
                     'Unable to pop %s entries. NavBar '
                         . 'only contains %s entries.',
                     $number,
