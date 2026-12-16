@@ -34,6 +34,11 @@ class SwatNumber extends SwatObject
      * Round-to-even is primarily used for monetary values. See
      * {@link http://en.wikipedia.org/wiki/Rounding#Round_half_to_even}.
      *
+     * @deprecated use PHP's native round() function with the
+     *             PHP_ROUND_HALF_EVEN mode directly. This method is kept so
+     *             code that calls it keeps working, and it will be removed in
+     *             a future release.
+     *
      * @param float $value             the value to round
      * @param int   $fractional_digits the number of fractional digits in the
      *                                 rounded result
@@ -42,24 +47,7 @@ class SwatNumber extends SwatObject
      */
     public static function roundToEven($value, $fractional_digits)
     {
-        $power = pow(10, $fractional_digits);
-        $fractional_part = abs(fmod($value, 1)) * $power;
-        $ends_in_five = intval($fractional_part * 10) % 10 === 5;
-        if ($ends_in_five) {
-            // check if fractional part is odd
-            if ((intval($fractional_part) & 0x01) === 0x01) {
-                // round up on odd
-                $value = ceil($value * $power) / $power;
-            } else {
-                // round down on even
-                $value = floor($value * $power) / $power;
-            }
-        } else {
-            // use normal rounding
-            $value = round($value, $fractional_digits);
-        }
-
-        return $value;
+        return round($value, $fractional_digits, PHP_ROUND_HALF_EVEN);
     }
 
     /**
