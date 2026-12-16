@@ -27,7 +27,7 @@
  * If no row wrapper class is defined, records are plain <code>stdClass</code>
  * objects.
  *
- * @copyright 2005-2024 silverorange
+ * @copyright 2005-2026 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  *
  * @template TRow of SwatDBDataObject|stdClass

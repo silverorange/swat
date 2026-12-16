@@ -13,7 +13,7 @@
  * $transaction->commit();
  * </code>.
  *
- * @copyright 2006-2016 silverorange
+ * @copyright 2006-2026 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  */
 class SwatDBTransaction extends SwatObject

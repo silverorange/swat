@@ -6,7 +6,7 @@
  * Locale objects are used to format and parse values according to locale-
  * specific rules.
  *
- * @copyright 2007-2016 silverorange
+ * @copyright 2007-2026 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  */
 class SwatI18NLocale extends SwatObject

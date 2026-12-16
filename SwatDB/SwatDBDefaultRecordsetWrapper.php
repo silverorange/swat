@@ -5,7 +5,7 @@
  *
  * Used to wrap an MDB2 recordset into a traversable collection of objects.
  *
- * @copyright 2005-2016 silverorange
+ * @copyright 2005-2026 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  *
  * @extends SwatDBRecordsetWrapper<stdClass>
