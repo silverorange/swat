@@ -271,7 +271,7 @@ class SwatI18NLocale extends SwatObject
                 ? 2
                 : $format->fractional_digits;
 
-        $value = $this->roundToEven($value, $fractional_digits);
+        $value = round($value, $fractional_digits, PHP_ROUND_HALF_EVEN);
 
         $integer_part = $this->formatIntegerGroupings($value, $format);
 
@@ -1210,41 +1210,6 @@ class SwatI18NLocale extends SwatObject
         }
 
         return $precision;
-    }
-
-    /**
-     * Rounds a number to the specified number of fractional digits using the
-     * round-to-even rounding method.
-     *
-     * Round-to-even is primarily used for monetary values. See
-     * {@link http://en.wikipedia.org/wiki/Rounding#Round-to-even_method}.
-     *
-     * @param float $value             the value to round
-     * @param int   $fractional_digits the number of fractional digits in the
-     *                                 rounded result
-     *
-     * @return float the rounded value
-     */
-    protected function roundToEven($value, $fractional_digits)
-    {
-        $exp = pow(10, $fractional_digits);
-        $frac_part = abs(fmod($value, 1)) * $exp;
-        $ends_in_five = intval($frac_part * 10) % 10 === 5;
-        if ($ends_in_five) {
-            // check if fractional part is odd
-            if ((intval($frac_part) & 0x01) === 0x01) {
-                // round up on odd
-                $value = ceil($value * $exp) / $exp;
-            } else {
-                // round down on even
-                $value = floor($value * $exp) / $exp;
-            }
-        } else {
-            // use normal rounding
-            $value = round($value, $fractional_digits);
-        }
-
-        return $value;
     }
 
     /**
