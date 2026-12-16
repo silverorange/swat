@@ -201,26 +201,53 @@ class SwatI18NLocale extends SwatObject
     }
 
     /**
+     * Removes all cached locale objects.
+     *
+     * Locale objects are cached by {@link SwatI18NLocale::get()}. This is
+     * mostly useful in tests.
+     */
+    public static function clearLocaleCache(): void
+    {
+        self::$locales = [];
+    }
+
+    /**
      * Sets the system locale to this locale.
+     *
+     * Use {@link SwatI18NLocale::reset()} to restore the previous locale.
      *
      * @param int $category optional. The lc-type constant specifying the
      *                      category of functions affected by setting the
      *                      system locale. If not specified, defaults to
      *                      LC_ALL.
+     *
+     * @throws SwatException if the system locale cannot be set
      */
     public function set($category = LC_ALL)
     {
-        $this->old_locale_by_category[$category] = self::setlocale(
-            $category,
-            '0',
-        );
+        $old_locale = self::setlocale($category, '0');
 
-        self::setlocale($category, $this->locale);
+        // Only remember the previous locale if it could be read. Otherwise
+        // reset() would pass false back to setlocale().
+        if ($old_locale !== false) {
+            $this->old_locale_by_category[$category] = $old_locale;
+        }
+
+        if (self::setlocale($category, $this->preferred_locale) === false) {
+            throw new SwatException(
+                sprintf(
+                    "Unable to set the system locale to '%s'.",
+                    $this->preferred_locale,
+                ),
+            );
+        }
     }
 
     /**
      * Resets the system to the previous locale after a call to
      * {@link SwatI18NLocale::set()}.
+     *
+     * Calling this without a matching call to set() does nothing.
      *
      * @param int $category optional. The lc-type constant specifying the
      *                      category of functions affected by resetting
@@ -229,7 +256,10 @@ class SwatI18NLocale extends SwatObject
      */
     public function reset($category = LC_ALL)
     {
-        self::setlocale($category, $this->old_locale_by_category[$category]);
+        if (isset($this->old_locale_by_category[$category])) {
+            self::setlocale($category, $this->old_locale_by_category[$category]);
+            unset($this->old_locale_by_category[$category]);
+        }
     }
 
     /**
@@ -335,191 +365,51 @@ class SwatI18NLocale extends SwatObject
                 ? mb_substr($format->symbol, 0, 3)
                 : $format->symbol;
 
-        // now format the sign and symbol
+        $space = $separate_by_space ? ' ' : '';
+
+        // The templates use positional placeholders:
+        // 1 - sign, 2 - currency symbol, 3 - value, 4 - separating space
         switch ($sign_position) {
             case 0:
                 // parentheses surround the quantity and currency symbol
-                if ($cs_precedes) {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '(%s %s)',
-                            $symbol,
-                            $formatted_value,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '(%s%s)',
-                            $symbol,
-                            $formatted_value,
-                        );
-                    }
-                } else {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '(%s %s)',
-                            $formatted_value,
-                            $symbol,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '(%s%s)',
-                            $formatted_value,
-                            $symbol,
-                        );
-                    }
-                }
+                $template = $cs_precedes ? '(%2$s%4$s%3$s)' : '(%3$s%4$s%2$s)';
                 break;
 
             case 1:
                 // the sign string precedes the quantity and currency symbol
-                if ($cs_precedes) {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s%s %s',
-                            $sign,
-                            $symbol,
-                            $formatted_value,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $sign,
-                            $symbol,
-                            $formatted_value,
-                        );
-                    }
-                } else {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s%s %s',
-                            $sign,
-                            $formatted_value,
-                            $symbol,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $sign,
-                            $formatted_value,
-                            $symbol,
-                        );
-                    }
-                }
+                $template = $cs_precedes
+                    ? '%1$s%2$s%4$s%3$s'
+                    : '%1$s%3$s%4$s%2$s';
                 break;
 
             case 2:
                 // the sign string succeeds the quantity and currency symbol
-                if ($cs_precedes) {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s %s%s',
-                            $symbol,
-                            $formatted_value,
-                            $sign,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $symbol,
-                            $formatted_value,
-                            $sign,
-                        );
-                    }
-                } else {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s %s%s',
-                            $formatted_value,
-                            $symbol,
-                            $sign,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $formatted_value,
-                            $symbol,
-                            $sign,
-                        );
-                    }
-                }
+                $template = $cs_precedes
+                    ? '%2$s%4$s%3$s%1$s'
+                    : '%3$s%4$s%2$s%1$s';
                 break;
 
             case 3:
                 // the sign string immediately precedes the currency symbol
-                if ($cs_precedes) {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s%s %s',
-                            $sign,
-                            $symbol,
-                            $formatted_value,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $sign,
-                            $symbol,
-                            $formatted_value,
-                        );
-                    }
-                } else {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s %s%s',
-                            $formatted_value,
-                            $sign,
-                            $symbol,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $formatted_value,
-                            $sign,
-                            $symbol,
-                        );
-                    }
-                }
+                $template = $cs_precedes
+                    ? '%1$s%2$s%4$s%3$s'
+                    : '%3$s%4$s%1$s%2$s';
                 break;
 
             case 4:
                 // the sign string immediately succeeds the currency symbol
-                if ($cs_precedes) {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s%s %s',
-                            $symbol,
-                            $sign,
-                            $formatted_value,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $symbol,
-                            $sign,
-                            $formatted_value,
-                        );
-                    }
-                } else {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s %s%s',
-                            $formatted_value,
-                            $symbol,
-                            $sign,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $formatted_value,
-                            $symbol,
-                            $sign,
-                        );
-                    }
-                }
+                $template = $cs_precedes
+                    ? '%2$s%1$s%4$s%3$s'
+                    : '%3$s%4$s%2$s%1$s';
                 break;
+
+            default:
+                throw new SwatException(
+                    "Invalid value {$sign_position} for sign position.",
+                );
         }
 
-        return $formatted_value;
+        return sprintf($template, $sign, $symbol, $formatted_value, $space);
     }
 
     /**
@@ -1232,11 +1122,10 @@ class SwatI18NLocale extends SwatObject
 
         $value = (float) $value;
 
-        // get current locale
-        $locale = self::get();
-
         $precision = 0;
-        $lc = $locale->getLocaleInfo();
+
+        // PHP 8 always casts floats to strings with '.' as the decimal
+        // separator, regardless of the system locale.
         $str_value = (string) $value;
 
         $e_pos = mb_stripos($str_value, 'E-');
@@ -1245,12 +1134,9 @@ class SwatI18NLocale extends SwatObject
             $str_value = mb_substr($str_value, 0, $e_pos);
         }
 
-        $decimal_pos = mb_strpos($str_value, $lc['decimal_point']);
+        $decimal_pos = mb_strpos($str_value, '.');
         if ($decimal_pos !== false) {
-            $precision
-                += mb_strlen($str_value)
-                - $decimal_pos
-                - mb_strlen($lc['decimal_point']);
+            $precision += mb_strlen($str_value) - $decimal_pos - 1;
         }
 
         return $precision;

@@ -24,12 +24,9 @@ class SwatI18NLocaleTest extends TestCase
     {
         $this->original_locale = SwatI18NLocale::setlocale(LC_ALL, '0');
 
-        // get() caches locale objects in a private static array; clear it so
-        // tests do not depend on the order they run in.
-        (new ReflectionProperty(SwatI18NLocale::class, 'locales'))->setValue(
-            null,
-            [],
-        );
+        // clear the cache of locale objects so tests do not depend on the
+        // order they run in
+        SwatI18NLocale::clearLocaleCache();
     }
 
     protected function tearDown(): void
@@ -843,6 +840,110 @@ class SwatI18NLocaleTest extends TestCase
     }
 
     #[Test]
+    public function clearLocaleCacheForcesNewObjects(): void
+    {
+        $first = SwatI18NLocale::get('C');
+
+        SwatI18NLocale::clearLocaleCache();
+
+        $this->assertNotSame($first, SwatI18NLocale::get('C'));
+    }
+
+    #[Test]
+    public function setThrowsWhenTheLocaleCannotBeSet(): void
+    {
+        $locale = self::makeLocale(preferred: 'xx_NOT_A_LOCALE.NOPE');
+
+        $this->expectException(SwatException::class);
+
+        $locale->set();
+    }
+
+    #[Test]
+    public function resetWithoutSetDoesNothing(): void
+    {
+        SwatI18NLocale::setlocale(LC_ALL, 'C');
+
+        SwatI18NLocale::get('C')->reset();
+
+        $this->assertSame('C', SwatI18NLocale::setlocale(LC_ALL, '0'));
+    }
+
+    #[Test]
+    public function resetTwiceDoesNothingTheSecondTime(): void
+    {
+        $name = $this->requireSystemLocale();
+        SwatI18NLocale::setlocale(LC_ALL, 'C');
+        $locale = SwatI18NLocale::get($name);
+
+        $locale->set();
+        $locale->reset();
+        SwatI18NLocale::setlocale(LC_ALL, 'C');
+        $locale->reset();
+
+        $this->assertSame('C', SwatI18NLocale::setlocale(LC_ALL, '0'));
+    }
+
+    #[Test]
+    public function setUsesThePreferredLocaleForArrayIdentifiers(): void
+    {
+        SwatI18NLocale::setlocale(LC_ALL, 'C');
+        $locale = SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'C']);
+
+        $locale->set(LC_NUMERIC);
+
+        $this->assertSame('C', SwatI18NLocale::setlocale(LC_NUMERIC, '0'));
+    }
+
+    #[Test]
+    public function formatNumberDetectsPrecisionUnderCommaDecimalSystemLocale(): void
+    {
+        $this->requireSystemLocale('de_DE');
+
+        $this->assertSame('1.5', self::makeLocale()->formatNumber(1.5));
+        $this->assertSame('1.234,5', self::germanLocale()->formatNumber(1234.5));
+        $this->assertSame('0,125', self::germanLocale()->formatNumber(0.125));
+    }
+
+    #[Test]
+    public function realGermanLocaleFormatsAndParsesWithCommaDecimal(): void
+    {
+        $locale = SwatI18NLocale::get($this->requireSystemLocale('de_DE'));
+
+        $this->assertSame('1.234.567,89', $locale->formatNumber(1234567.89, 2));
+        $this->assertSame('1.234,5', $locale->formatNumber(1234.5));
+        $this->assertSame(1234.5, $locale->parseFloat('1.234,5'));
+    }
+
+    #[Test]
+    public function realFrenchLocaleFormatsWithCommaDecimal(): void
+    {
+        $locale = SwatI18NLocale::get($this->requireSystemLocale('fr_FR'));
+
+        $this->assertStringStartsWith(
+            '1',
+            $locale->formatNumber(1234.5),
+        );
+        $this->assertStringEndsWith(',5', $locale->formatNumber(1234.5));
+        $this->assertSame(
+            1234.5,
+            $locale->parseFloat($locale->formatNumber(1234.5)),
+        );
+    }
+
+    #[Test]
+    public function formatCurrencyThrowsForInvalidSignPosition(): void
+    {
+        $this->expectException(SwatException::class);
+
+        self::makeLocale()->formatCurrency(
+            value: 1,
+            international: false,
+            format: ['p_sign_position' => 9],
+        );
+    }
+
+    #[Test]
     public function setAndResetSwitchTheSystemLocale(): void
     {
         $name = $this->requireSystemLocale();
@@ -872,18 +973,53 @@ class SwatI18NLocaleTest extends TestCase
         $this->assertSame(1234.5, $locale->parseCurrency('$1,234.50'));
     }
 
-    /**
-     * Gets the name of an installed en_US locale, or skips the test.
-     */
-    private function requireSystemLocale(): string
+    #[Test]
+    public function getAcceptsArrayOfLocales(): void
     {
-        foreach (['en_US.UTF-8', 'en_US.utf8'] as $name) {
-            if (SwatI18NLocale::setlocale(LC_ALL, $name) !== false) {
-                return $name;
-            }
-        }
+        $locale = SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'C']);
 
-        $this->markTestSkipped('No en_US UTF-8 locale installed.');
+        $this->assertSame('C', (string) $locale);
+    }
+
+    #[Test]
+    public function getDoesNotCacheInvalidLocalesFromAnArray(): void
+    {
+        SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'C']);
+
+        $this->expectException(SwatException::class);
+
+        SwatI18NLocale::get('xx_NOT_A_LOCALE.NOPE');
+    }
+
+    #[Test]
+    public function getReturnsTheCachedLocaleForAnArray(): void
+    {
+        $first = SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'C']);
+
+        $this->assertSame($first, SwatI18NLocale::get(['C']));
+        $this->assertSame($first, SwatI18NLocale::get('C'));
+    }
+
+    #[Test]
+    public function getThrowsWhenNoLocaleInArrayIsValid(): void
+    {
+        $this->expectException(SwatException::class);
+        $this->expectExceptionMessage('xx_NOT_A_LOCALE.NOPE, yy_ALSO_NOT.NOPE');
+
+        SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'yy_ALSO_NOT.NOPE']);
+    }
+
+    #[Test]
+    public function getUsesTheFirstValidLocaleInAnArrayEvenIfALaterOneIsCached(): void
+    {
+        $name = $this->requireSystemLocale();
+        SwatI18NLocale::setlocale(LC_ALL, 'C');
+        $c = SwatI18NLocale::get('C');
+
+        $locale = SwatI18NLocale::get([$name, 'C']);
+
+        $this->assertNotSame($c, $locale);
+        $this->assertSame(SwatI18NLocale::get($name), $locale);
     }
 
     #[Test]
@@ -905,52 +1041,18 @@ class SwatI18NLocaleTest extends TestCase
         );
     }
 
-    #[Test]
-    public function getAcceptsArrayOfLocales(): void
+    /**
+     * Gets the name of an installed UTF-8 locale for a language, or skips the
+     * test.
+     */
+    private function requireSystemLocale(string $language = 'en_US'): string
     {
-        $locale = SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'C']);
+        foreach (["{$language}.UTF-8", "{$language}.utf8"] as $name) {
+            if (SwatI18NLocale::setlocale(LC_ALL, $name) !== false) {
+                return $name;
+            }
+        }
 
-        $this->assertSame('C', (string) $locale);
-    }
-
-    #[Test]
-    public function getDoesNotCacheInvalidLocalesFromAnArray(): void
-    {
-        SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'C']);
-
-        $this->expectException(SwatException::class);
-
-        SwatI18NLocale::get('xx_NOT_A_LOCALE.NOPE');
-    }
-
-    #[Test]
-    public function getUsesTheFirstValidLocaleInAnArrayEvenIfALaterOneIsCached(): void
-    {
-        $name = $this->requireSystemLocale();
-        SwatI18NLocale::setlocale(LC_ALL, 'C');
-        $c = SwatI18NLocale::get('C');
-
-        $locale = SwatI18NLocale::get([$name, 'C']);
-
-        $this->assertNotSame($c, $locale);
-        $this->assertSame(SwatI18NLocale::get($name), $locale);
-    }
-
-    #[Test]
-    public function getReturnsTheCachedLocaleForAnArray(): void
-    {
-        $first = SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'C']);
-
-        $this->assertSame($first, SwatI18NLocale::get(['C']));
-        $this->assertSame($first, SwatI18NLocale::get('C'));
-    }
-
-    #[Test]
-    public function getThrowsWhenNoLocaleInArrayIsValid(): void
-    {
-        $this->expectException(SwatException::class);
-        $this->expectExceptionMessage('xx_NOT_A_LOCALE.NOPE, yy_ALSO_NOT.NOPE');
-
-        SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'yy_ALSO_NOT.NOPE']);
+        $this->markTestSkipped("No {$language} UTF-8 locale installed.");
     }
 }
