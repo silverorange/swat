@@ -45,9 +45,9 @@ class SwatNavBar extends SwatControl implements Countable
     /**
      * Creates a SwatNavBarEntry and adds it to the end of this navigation bar.
      *
-     * @param string|null $title        the entry title
-     * @param string|null $link         an optional entry URI
-     * @param string      $content_type an optional content type for the entry title
+     * @param ?string $title        the entry title
+     * @param ?string $link         an optional entry URI
+     * @param string  $content_type an optional content type for the entry title
      */
     public function createEntry(
         $title,

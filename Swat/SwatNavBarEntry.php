@@ -39,10 +39,10 @@ class SwatNavBarEntry extends SwatObject
     /**
      * Creates a new navbar entry.
      *
-     * @param string|null $title        the title of this entry. A null title is
-     *                                  displayed as an empty string.
-     * @param string|null $link         the web address this entry points to
-     * @param string      $content_type an optional content type for the entry title
+     * @param ?string $title        the title of this entry. A null title is
+     *                              displayed as an empty string.
+     * @param ?string $link         the web address this entry points to
+     * @param string  $content_type an optional content type for the entry title
      */
     public function __construct(
         $title,

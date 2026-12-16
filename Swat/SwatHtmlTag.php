@@ -44,9 +44,9 @@ class SwatHtmlTag extends SwatObject
     /**
      * Creates a new HTML tag.
      *
-     * @param string                    $tag_name   the name of the HTML tag
-     * @param array<string, mixed>|null $attributes an optional array of attributes in the form:
-     *                                              attribute => value
+     * @param string                $tag_name   the name of the HTML tag
+     * @param ?array<string, mixed> $attributes an optional array of attributes in the form:
+     *                                          attribute => value
      */
     public function __construct($tag_name, $attributes = null)
     {
