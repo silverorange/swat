@@ -82,6 +82,10 @@ The database connection is set by the `SWATDB_TEST_DSN` environment variable, wh
 >
 > The `swatdb_test` schema in the target database is dropped and recreated before every test. Use a throwaway database.
 
+> [!NOTE]
+>
+> CI starts the `postgres:14` service container by pulling it anonymously from Docker Hub, which rate-limits anonymous pulls per IP address. The "PHP Tests" check occasionally fails before PHPUnit runs, with `429 Too Many Requests` in the log. That is not a code problem, so re-run the failed job. If it becomes frequent, the options are to authenticate the pull with `credentials:` on the service (a read-only Docker Hub token stored as a repository secret; secrets stay private in a public repository, but are not available to PRs from forks or, without a separate Dependabot secret, to Dependabot) or to switch the CI image to a mirror that has no limit, such as `public.ecr.aws/docker/library/postgres:14`.
+
 ### Code coverage
 
 ```sh
