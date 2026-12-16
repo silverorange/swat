@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SwatI18NNumberFormat::class)]
 class SwatI18NNumberFormatTest extends TestCase
 {
-    protected SwatI18NNumberFormat $format;
+    private SwatI18NNumberFormat $format;
 
     protected function setUp(): void
     {
@@ -23,61 +23,108 @@ class SwatI18NNumberFormatTest extends TestCase
     }
 
     #[Test]
-    public function testOverrideValidProperties()
+    public function overrideReturnsCopyWithNewValues(): void
     {
-        $newFormat = $this->format->override([
+        $new = $this->format->override([
             'decimal_separator'   => ',',
             'thousands_separator' => '.',
         ]);
 
-        $this->assertNotSame($this->format, $newFormat);
-        $this->assertEquals(',', $newFormat->decimal_separator);
-        $this->assertEquals('.', $newFormat->thousands_separator);
-        $this->assertEquals(
-            [3],
-            $newFormat->grouping
-        );
+        $this->assertNotSame($this->format, $new);
+        $this->assertSame(',', $new->decimal_separator);
+        $this->assertSame('.', $new->thousands_separator);
+        $this->assertSame([3], $new->grouping);
     }
 
     #[Test]
-    public function testOverrideInvalidPropertyThrowsException()
+    public function overrideLeavesOriginalUntouched(): void
+    {
+        $this->format->override(['decimal_separator' => ',']);
+
+        $this->assertSame('.', $this->format->decimal_separator);
+    }
+
+    #[Test]
+    public function overrideReplacesGrouping(): void
+    {
+        $new = $this->format->override(['grouping' => [3, 2]]);
+
+        $this->assertSame([3, 2], $new->grouping);
+    }
+
+    #[Test]
+    public function overrideWithNullKeepsExistingValue(): void
+    {
+        $new = $this->format->override(['decimal_separator' => null]);
+
+        $this->assertSame('.', $new->decimal_separator);
+    }
+
+    #[Test]
+    public function overrideWithEmptyStringReplacesValue(): void
+    {
+        $new = $this->format->override(['thousands_separator' => '']);
+
+        $this->assertSame('', $new->thousands_separator);
+    }
+
+    #[Test]
+    public function overrideWithNoChangesReturnsEqualCopy(): void
+    {
+        $new = $this->format->override([]);
+
+        $this->assertNotSame($this->format, $new);
+        $this->assertEquals($this->format, $new);
+    }
+
+    #[Test]
+    public function overrideInvalidPropertyThrows(): void
     {
         $this->expectException(SwatException::class);
+        $this->expectExceptionMessage('invalid_property');
+
         $this->format->override(['invalid_property' => 'value']);
     }
 
     #[Test]
-    public function testOverrideNullValueDoesNotChangeProperty()
+    public function overrideInvalidPropertyThrowsEvenWithValidOnes(): void
     {
-        $newFormat = $this->format->override([
-            'decimal_separator' => null,
+        $this->expectException(SwatException::class);
+
+        $this->format->override([
+            'decimal_separator' => ',',
+            'nope'              => 'x',
         ]);
-        $this->assertEquals(
-            '.',
-            $newFormat->decimal_separator
+    }
+
+    #[Test]
+    public function toStringDescribesFormat(): void
+    {
+        $this->assertSame(
+            "decimal_separator => .\nthousands_separator => ,\ngrouping => 3\n",
+            (string) $this->format,
         );
     }
 
     #[Test]
-    public function testToString()
+    public function toStringJoinsMultipleGroupings(): void
     {
-        $expected = "decimal_separator => .\nthousands_separator => ,\ngrouping => 3\n";
-        $this->assertEquals(
-            $expected,
-            (string) $this->format
+        $new = $this->format->override(['grouping' => [3, 2]]);
+
+        $this->assertSame(
+            "decimal_separator => .\nthousands_separator => ,\ngrouping => 3, 2\n",
+            (string) $new,
         );
     }
 
     #[Test]
-    public function testToStringWithArrayGrouping()
+    public function toStringAcceptsScalarGrouping(): void
     {
-        $newFormat = $this->format->override([
-            'grouping' => 3,
-        ]);
-        $expected = "decimal_separator => .\nthousands_separator => ,\ngrouping => 3\n";
-        $this->assertEquals(
-            $expected,
-            (string) $newFormat
+        $new = $this->format->override(['grouping' => 3]);
+
+        $this->assertSame(
+            "decimal_separator => .\nthousands_separator => ,\ngrouping => 3\n",
+            (string) $new,
         );
     }
 }

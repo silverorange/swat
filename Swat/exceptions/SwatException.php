@@ -38,7 +38,7 @@
  * of them too, set zend.exception_ignore_args to On in production and mark the
  * parameter with PHP's #[\SensitiveParameter] attribute.
  *
- * @copyright 2004-2016 silverorange
+ * @copyright 2004-2026 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  */
 class SwatException extends Exception

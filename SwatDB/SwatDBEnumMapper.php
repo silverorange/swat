@@ -32,7 +32,7 @@
  * should exactly match the possible values coming from the database), or they
  * can be backed enums (in which case the enum case _values_ should exactly match).
  *
- * @copyright 2025 silverorange
+ * @copyright 2025-2026 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  *
  * @template TEnumClass of \UnitEnum

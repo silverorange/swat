@@ -5,7 +5,7 @@
  *
  * This is a static class and should not be instantiated.
  *
- * @copyright 2006-2025 silverorange
+ * @copyright 2006-2026 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  *
  * @template TParent

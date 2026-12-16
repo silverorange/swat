@@ -5,6 +5,11 @@
     bootstrap="vendor/autoload.php"
     colors="true"
     requireCoverageMetadata="true"
+    displayDetailsOnTestsThatTriggerDeprecations="true"
+    displayDetailsOnTestsThatTriggerNotices="true"
+    displayDetailsOnTestsThatTriggerWarnings="true"
+    displayDetailsOnTestsThatTriggerErrors="true"
+    displayDetailsOnSkippedTests="true"
 >
     <php>
         <!-- Matches compose.yaml. A real environment variable takes precedence,

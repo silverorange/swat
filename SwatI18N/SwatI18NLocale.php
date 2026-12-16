@@ -6,7 +6,7 @@
  * Locale objects are used to format and parse values according to locale-
  * specific rules.
  *
- * @copyright 2007-2016 silverorange
+ * @copyright 2007-2026 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  */
 class SwatI18NLocale extends SwatObject
@@ -96,41 +96,49 @@ class SwatI18NLocale extends SwatObject
      */
     public static function get($locale = null)
     {
-        $locale_object = null;
-
         if ($locale === null) {
             $locale_key = self::setlocale(LC_ALL, '0');
+            if (!array_key_exists($locale_key, self::$locales)) {
+                $locale_object = new SwatI18NLocale();
+                self::$locales[$locale_object->__toString()]
+                    = $locale_object;
+
+                return $locale_object;
+            }
+
+            return self::$locales[$locale_key];
+        }
+
+        if (!is_array($locale)) {
+            if (!array_key_exists($locale, self::$locales)) {
+                self::$locales[$locale] = new SwatI18NLocale($locale);
+            }
+
+            return self::$locales[$locale];
+        }
+
+        // Use the first valid locale in the array. Only the identifier that
+        // was actually valid is cached, so invalid identifiers are never
+        // mapped to some other locale.
+        foreach ($locale as $locale_key) {
             if (array_key_exists($locale_key, self::$locales)) {
-                $locale_object = self::$locales[$locale_key];
+                return self::$locales[$locale_key];
             }
-        } elseif (is_array($locale)) {
-            foreach ($locale as $locale_key) {
-                if (array_key_exists($locale_key, self::$locales)) {
-                    $locale_object = self::$locales[$locale_key];
-                    break;
-                }
-            }
-        } else {
-            if (array_key_exists($locale, self::$locales)) {
-                $locale_object = self::$locales[$locale];
+
+            try {
+                self::$locales[$locale_key] = new SwatI18NLocale($locale_key);
+
+                return self::$locales[$locale_key];
+            } catch (SwatException) {
+                // try the next identifier
             }
         }
 
-        if ($locale_object === null) {
-            $locale_object = new SwatI18NLocale($locale);
-            if ($locale === null) {
-                $locale_key = $locale_object->__toString();
-                self::$locales[$locale_key] = $locale_object;
-            } elseif (is_array($locale)) {
-                foreach ($locale as $locale_key) {
-                    self::$locales[$locale_key] = $locale_object;
-                }
-            } else {
-                self::$locales[$locale] = $locale_object;
-            }
-        }
-
-        return $locale_object;
+        throw new SwatException(
+            'The locale '
+                . implode(', ', $locale)
+                . ' is not valid for this operating system.',
+        );
     }
 
     /**
@@ -164,6 +172,11 @@ class SwatI18NLocale extends SwatObject
             'LC_MESSAGES' => LC_MESSAGES,
         ];
 
+        if (is_array($locale)) {
+            // native setlocale() uses the first valid locale in the array
+            return setlocale($category, $locale);
+        }
+
         $parts = explode(';', $locale);
         if ($category === LC_ALL && count($parts) > 1) {
             // Handle case when LC_ALL is undefined and we're passing a giant
@@ -188,26 +201,53 @@ class SwatI18NLocale extends SwatObject
     }
 
     /**
+     * Removes all cached locale objects.
+     *
+     * Locale objects are cached by {@link SwatI18NLocale::get()}. This is
+     * mostly useful in tests.
+     */
+    public static function clearLocaleCache(): void
+    {
+        self::$locales = [];
+    }
+
+    /**
      * Sets the system locale to this locale.
+     *
+     * Use {@link SwatI18NLocale::reset()} to restore the previous locale.
      *
      * @param int $category optional. The lc-type constant specifying the
      *                      category of functions affected by setting the
      *                      system locale. If not specified, defaults to
      *                      LC_ALL.
+     *
+     * @throws SwatException if the system locale cannot be set
      */
     public function set($category = LC_ALL)
     {
-        $this->old_locale_by_category[$category] = self::setlocale(
-            $category,
-            '0',
-        );
+        $old_locale = self::setlocale($category, '0');
 
-        self::setlocale($category, $this->locale);
+        // Only remember the previous locale if it could be read. Otherwise
+        // reset() would pass false back to setlocale().
+        if ($old_locale !== false) {
+            $this->old_locale_by_category[$category] = $old_locale;
+        }
+
+        if (self::setlocale($category, $this->preferred_locale) === false) {
+            throw new SwatException(
+                sprintf(
+                    "Unable to set the system locale to '%s'.",
+                    $this->preferred_locale,
+                ),
+            );
+        }
     }
 
     /**
      * Resets the system to the previous locale after a call to
      * {@link SwatI18NLocale::set()}.
+     *
+     * Calling this without a matching call to set() does nothing.
      *
      * @param int $category optional. The lc-type constant specifying the
      *                      category of functions affected by resetting
@@ -216,7 +256,10 @@ class SwatI18NLocale extends SwatObject
      */
     public function reset($category = LC_ALL)
     {
-        self::setlocale($category, $this->old_locale_by_category[$category]);
+        if (isset($this->old_locale_by_category[$category])) {
+            self::setlocale($category, $this->old_locale_by_category[$category]);
+            unset($this->old_locale_by_category[$category]);
+        }
     }
 
     /**
@@ -307,7 +350,7 @@ class SwatI18NLocale extends SwatObject
 
         // default currency symbol position if locale is missing value
         if ($cs_precedes === CHAR_MAX) {
-            $sign_position = true;
+            $cs_precedes = true;
         }
 
         // default separate by space if locale is missing value
@@ -322,191 +365,51 @@ class SwatI18NLocale extends SwatObject
                 ? mb_substr($format->symbol, 0, 3)
                 : $format->symbol;
 
-        // now format the sign and symbol
+        $space = $separate_by_space ? ' ' : '';
+
+        // The templates use positional placeholders:
+        // 1 - sign, 2 - currency symbol, 3 - value, 4 - separating space
         switch ($sign_position) {
             case 0:
                 // parentheses surround the quantity and currency symbol
-                if ($cs_precedes) {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '(%s %s)',
-                            $symbol,
-                            $formatted_value,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '(%s%s)',
-                            $symbol,
-                            $formatted_value,
-                        );
-                    }
-                } else {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '(%s %s)',
-                            $formatted_value,
-                            $symbol,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '(%s%s)',
-                            $formatted_value,
-                            $symbol,
-                        );
-                    }
-                }
+                $template = $cs_precedes ? '(%2$s%4$s%3$s)' : '(%3$s%4$s%2$s)';
                 break;
 
             case 1:
                 // the sign string precedes the quantity and currency symbol
-                if ($cs_precedes) {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s%s %s',
-                            $sign,
-                            $symbol,
-                            $formatted_value,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $sign,
-                            $symbol,
-                            $formatted_value,
-                        );
-                    }
-                } else {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s%s %s',
-                            $sign,
-                            $formatted_value,
-                            $symbol,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $sign,
-                            $formatted_value,
-                            $symbol,
-                        );
-                    }
-                }
+                $template = $cs_precedes
+                    ? '%1$s%2$s%4$s%3$s'
+                    : '%1$s%3$s%4$s%2$s';
                 break;
 
             case 2:
                 // the sign string succeeds the quantity and currency symbol
-                if ($cs_precedes) {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s %s%s',
-                            $symbol,
-                            $formatted_value,
-                            $sign,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $symbol,
-                            $formatted_value,
-                            $sign,
-                        );
-                    }
-                } else {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s %s%s',
-                            $formatted_value,
-                            $symbol,
-                            $sign,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $sign,
-                            $formatted_value,
-                            $symbol,
-                        );
-                    }
-                }
+                $template = $cs_precedes
+                    ? '%2$s%4$s%3$s%1$s'
+                    : '%3$s%4$s%2$s%1$s';
                 break;
 
             case 3:
                 // the sign string immediately precedes the currency symbol
-                if ($cs_precedes) {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s%s %s',
-                            $sign,
-                            $symbol,
-                            $formatted_value,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $sign,
-                            $symbol,
-                            $formatted_value,
-                        );
-                    }
-                } else {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s %s%s',
-                            $formatted_value,
-                            $sign,
-                            $symbol,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $formatted_value,
-                            $sign,
-                            $symbol,
-                        );
-                    }
-                }
+                $template = $cs_precedes
+                    ? '%1$s%2$s%4$s%3$s'
+                    : '%3$s%4$s%1$s%2$s';
                 break;
 
             case 4:
                 // the sign string immediately succeeds the currency symbol
-                if ($cs_precedes) {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s%s %s',
-                            $symbol,
-                            $sign,
-                            $formatted_value,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $symbol,
-                            $sign,
-                            $formatted_value,
-                        );
-                    }
-                } else {
-                    if ($separate_by_space) {
-                        $formatted_value = sprintf(
-                            '%s %s%s',
-                            $formatted_value,
-                            $symbol,
-                            $sign,
-                        );
-                    } else {
-                        $formatted_value = sprintf(
-                            '%s%s%s',
-                            $formatted_value,
-                            $symbol,
-                            $sign,
-                        );
-                    }
-                }
+                $template = $cs_precedes
+                    ? '%2$s%1$s%4$s%3$s'
+                    : '%3$s%4$s%2$s%1$s';
                 break;
+
+            default:
+                throw new SwatException(
+                    "Invalid value {$sign_position} for sign position.",
+                );
         }
 
-        return $formatted_value;
+        return sprintf($template, $sign, $symbol, $formatted_value, $space);
     }
 
     /**
@@ -829,11 +732,57 @@ class SwatI18NLocale extends SwatObject
     }
 
     /**
+     * Converts the "not available" marker used by some C libraries to
+     * CHAR_MAX.
+     *
+     * POSIX says a numeric localeconv() field that is not available in the
+     * locale is CHAR_MAX. Some C libraries, such as musl, report -1 instead.
+     * -1 is never a valid value for these fields, so it is treated as not
+     * available, and the checks against CHAR_MAX elsewhere in this class work
+     * on every platform.
+     *
+     * @param array $lc the localeconv() array
+     *
+     * @return array the localeconv() array with -1 values replaced by CHAR_MAX
+     */
+    protected function normalizeUnsetValues(array $lc)
+    {
+        $fields = [
+            'int_frac_digits',
+            'frac_digits',
+            'p_cs_precedes',
+            'p_sep_by_space',
+            'n_cs_precedes',
+            'n_sep_by_space',
+            'p_sign_posn',
+            'n_sign_posn',
+        ];
+
+        foreach ($fields as $field) {
+            if (isset($lc[$field]) && $lc[$field] === -1) {
+                $lc[$field] = CHAR_MAX;
+            }
+        }
+
+        foreach (['grouping', 'mon_grouping'] as $field) {
+            if (isset($lc[$field]) && is_array($lc[$field])) {
+                foreach ($lc[$field] as $key => $value) {
+                    if ($value === -1) {
+                        $lc[$field][$key] = CHAR_MAX;
+                    }
+                }
+            }
+        }
+
+        return $lc;
+    }
+
+    /**
      * Builds the locale info array for this locale.
      */
     protected function buildLocaleInfo()
     {
-        $this->locale_info = localeconv();
+        $this->locale_info = $this->normalizeUnsetValues(localeconv());
 
         // convert locale info to UTF-8
         $character_encoding = $this->detectCharacterEncoding();
@@ -923,7 +872,7 @@ class SwatI18NLocale extends SwatObject
     }
 
     /**
-     * Builds the internatiobal currency format for this locale.
+     * Builds the international currency format for this locale.
      */
     protected function buildInternationalCurrencyFormat()
     {
@@ -1015,9 +964,13 @@ class SwatI18NLocale extends SwatObject
             // last grouping repeats until integer part is finished
             $grouping = array_shift($groupings);
 
-            // a grouping of CHAR_MAX means no more grouping
+            // a grouping of CHAR_MAX means no more grouping. If the previous
+            // groupings already consumed the whole integer part there is
+            // nothing left to add.
             if ($grouping === CHAR_MAX) {
-                array_push($grouping_values, $grouping_total);
+                if ($grouping_total > 0) {
+                    array_push($grouping_values, $grouping_total);
+                }
             } else {
                 // a grouping of 0 means use previous grouping
                 if ($grouping === 0) {
@@ -1136,8 +1089,15 @@ class SwatI18NLocale extends SwatObject
             $negative_sign = $n_sign;
         }
 
+        // A hyphen is always accepted as a negative sign, even when the locale
+        // uses a different one (for example U+2212 in sv_SE or fi_FI).
+        $negative_signs = array_values(array_unique([$negative_sign, '-']));
+
         // filter out all chars except for digits and negative formatting chars
-        $char_class = '0-9' . preg_quote($negative_sign, '/');
+        $char_class = '0-9';
+        foreach ($negative_signs as $sign) {
+            $char_class .= preg_quote($sign, '/');
+        }
         if ($n_sign_position === 0) {
             $char_class = '()' . $char_class;
         }
@@ -1145,10 +1105,10 @@ class SwatI18NLocale extends SwatObject
         $filtered = preg_replace($exp, '', $string);
 
         if ($filtered != '') {
-            if ($filtered[0] === '-' || mb_substr($filtered, -1) === '-') {
+            if ($this->hasNegativeSignAtEdge($filtered, $negative_signs)) {
                 // always allow parsing by negative sign
                 $negative = true;
-                $string = str_replace($negative_sign, '', $string);
+                $string = str_replace($negative_signs, '', $string);
             } elseif (
                 $n_sign_position === 0
                 && $filtered[0] === '('
@@ -1165,6 +1125,30 @@ class SwatI18NLocale extends SwatObject
         }
 
         return $string;
+    }
+
+    /**
+     * Whether a filtered numeric string starts or ends with a negative sign.
+     *
+     * @param string        $filtered       the string to check
+     * @param array<string> $negative_signs the accepted negative signs. Signs
+     *                                      may be multi-byte or multi-character.
+     */
+    protected function hasNegativeSignAtEdge(
+        string $filtered,
+        array $negative_signs,
+    ): bool {
+        foreach ($negative_signs as $sign) {
+            if (
+                $sign !== ''
+                && (str_starts_with($filtered, $sign)
+                    || str_ends_with($filtered, $sign))
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -1188,11 +1172,10 @@ class SwatI18NLocale extends SwatObject
 
         $value = (float) $value;
 
-        // get current locale
-        $locale = self::get();
-
         $precision = 0;
-        $lc = $locale->getLocaleInfo();
+
+        // PHP 8 always casts floats to strings with '.' as the decimal
+        // separator, regardless of the system locale.
         $str_value = (string) $value;
 
         $e_pos = mb_stripos($str_value, 'E-');
@@ -1201,12 +1184,9 @@ class SwatI18NLocale extends SwatObject
             $str_value = mb_substr($str_value, 0, $e_pos);
         }
 
-        $decimal_pos = mb_strpos($str_value, $lc['decimal_point']);
+        $decimal_pos = mb_strpos($str_value, '.');
         if ($decimal_pos !== false) {
-            $precision
-                += mb_strlen($str_value)
-                - $decimal_pos
-                - mb_strlen($lc['decimal_point']);
+            $precision += mb_strlen($str_value) - $decimal_pos - 1;
         }
 
         return $precision;
@@ -1219,6 +1199,11 @@ class SwatI18NLocale extends SwatObject
      * Round-to-even is primarily used for monetary values. See
      * {@link http://en.wikipedia.org/wiki/Rounding#Round-to-even_method}.
      *
+     * @deprecated use PHP's native round() function with the
+     *             PHP_ROUND_HALF_EVEN mode directly. This method is kept so
+     *             subclasses that override or call it keep working, and it
+     *             will be removed in a future release.
+     *
      * @param float $value             the value to round
      * @param int   $fractional_digits the number of fractional digits in the
      *                                 rounded result
@@ -1227,24 +1212,7 @@ class SwatI18NLocale extends SwatObject
      */
     protected function roundToEven($value, $fractional_digits)
     {
-        $exp = pow(10, $fractional_digits);
-        $frac_part = abs(fmod($value, 1)) * $exp;
-        $ends_in_five = intval($frac_part * 10) % 10 === 5;
-        if ($ends_in_five) {
-            // check if fractional part is odd
-            if ((intval($frac_part) & 0x01) === 0x01) {
-                // round up on odd
-                $value = ceil($value * $exp) / $exp;
-            } else {
-                // round down on even
-                $value = floor($value * $exp) / $exp;
-            }
-        } else {
-            // use normal rounding
-            $value = round($value, $fractional_digits);
-        }
-
-        return $value;
+        return round($value, $fractional_digits, PHP_ROUND_HALF_EVEN);
     }
 
     /**
@@ -1277,8 +1245,9 @@ class SwatI18NLocale extends SwatObject
             $this->preferred_locale = self::setlocale(LC_ALL, $this->locale);
             if ($this->preferred_locale === false) {
                 throw new SwatException(
-                    "The locale {$this->locale} is not "
-                        . 'valid for this operating system.',
+                    'The locale '
+                        . implode(', ', (array) $this->locale)
+                        . ' is not valid for this operating system.',
                 );
             }
         }
@@ -1294,7 +1263,7 @@ class SwatI18NLocale extends SwatObject
     }
 
     /**
-     * Recursivly converts the character encoding of all strings in an array.
+     * Recursively converts the character encoding of all strings in an array.
      *
      * @param string $from  the character encoding to convert from
      * @param string $to    the character encoding to convert to

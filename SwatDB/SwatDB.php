@@ -5,7 +5,7 @@
  *
  * Static convenience methods for working with a database.
  *
- * @copyright 2005-2025 silverorange
+ * @copyright 2005-2026 silverorange
  * @license   http://www.gnu.org/copyleft/lesser.html LGPL License 2.1
  */
 class SwatDB extends SwatObject
