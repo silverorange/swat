@@ -9,10 +9,21 @@
 class SwatNumber extends SwatObject
 {
     /**
-     * Rounds a number to the specified number of fractional digits using the
-     * round-half-up rounding method.
+     * Rounds a number up, toward positive infinity (a ceiling), to the
+     * specified number of fractional digits.
      *
-     * See {@link http://en.wikipedia.org/wiki/Rounding#Round_half_up}.
+     * This is not round-half-up. Any value with more fractional digits than
+     * requested is rounded up, so 1.0001 to two digits is 1.01 and -1.5 to
+     * zero digits is -1.
+     *
+     * Floating-point noise from the multiplication is removed before taking
+     * the ceiling, so a value that already has no more than the requested
+     * number of fractional digits is returned unchanged. For example, 0.07
+     * to two digits is 0.07, not 0.08.
+     *
+     * TODO: once the minimum supported PHP version is 8.4, replace this with
+     * PHP's native round() using RoundingMode::PositiveInfinity, which does
+     * the same thing, and deprecate this method.
      *
      * @param float $value             the value to round
      * @param int   $fractional_digits the number of fractional digits in the
@@ -24,7 +35,7 @@ class SwatNumber extends SwatObject
     {
         $power = pow(10, $fractional_digits);
 
-        return ceil($value * $power) / $power;
+        return ceil(round($value * $power, 9)) / $power;
     }
 
     /**

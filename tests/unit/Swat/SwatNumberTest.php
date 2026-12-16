@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
  * @internal
  */
 #[CoversMethod(SwatNumber::class, 'roundToEven')]
+#[CoversMethod(SwatNumber::class, 'roundUp')]
 class SwatNumberTest extends TestCase
 {
     #[Test]
@@ -56,5 +57,57 @@ class SwatNumberTest extends TestCase
             'zero digits'              => [1234.4, 0, 1234],
             'negative digits'          => [1250, -2, 1200],
         ];
+    }
+
+    #[Test]
+    #[DataProvider('roundUpProvider')]
+    public function roundUpRoundsTowardPositiveInfinity(
+        float|int $value,
+        int $digits,
+        float|int $expected,
+    ): void {
+        $this->assertEqualsWithDelta(
+            $expected,
+            SwatNumber::roundUp($value, $digits),
+            1e-9,
+        );
+    }
+
+    /**
+     * @return array<string, array{float|int, int, float|int}>
+     */
+    public static function roundUpProvider(): array
+    {
+        return [
+            'any excess rounds up'        => [1.0001, 2, 1.01],
+            'whole number'                => [1.2, 0, 2],
+            'negative rounds toward zero' => [-1.5, 0, -1],
+            'negative fraction'           => [-1.25, 1, -1.2],
+            'exact value unchanged'       => [1.25, 2, 1.25],
+            'integer unchanged'           => [5, 2, 5],
+            'zero'                        => [0, 2, 0],
+            'tiny excess still rounds up' => [1.0000001, 2, 1.01],
+            'negative digits'             => [1201, -2, 1300],
+            'overshoot: 0.07'             => [0.07, 2, 0.07],
+            'overshoot: 32.124'           => [32.124, 3, 32.124],
+            'overshoot: 8.117'            => [8.117, 3, 8.117],
+            'overshoot: negative'         => [-285.46, 2, -285.46],
+            'overshoot: -1.503'           => [-1.503, 4, -1.503],
+        ];
+    }
+
+    #[Test]
+    public function roundUpLeavesValuesWithEnoughDigitsUnchanged(): void
+    {
+        foreach (range(0, 1000) as $cents) {
+            $value = $cents / 100;
+
+            $this->assertEqualsWithDelta(
+                $value,
+                SwatNumber::roundUp($value, 2),
+                1e-9,
+                "roundUp({$value}, 2) should not change the value",
+            );
+        }
     }
 }
