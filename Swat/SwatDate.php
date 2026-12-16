@@ -803,19 +803,19 @@ class SwatDate extends DateTime implements Stringable
 
         $interval_spec = 'P';
 
-        if ($seconds > $year) {
+        if ($seconds >= $year) {
             $years = floor($seconds / $year);
             $seconds -= $year * $years;
             $interval_spec .= $years . 'Y';
         }
 
-        if ($seconds > $month) {
+        if ($seconds >= $month) {
             $months = floor($seconds / $month);
             $seconds -= $month * $months;
             $interval_spec .= $months . 'M';
         }
 
-        if ($seconds > $day) {
+        if ($seconds >= $day) {
             $days = floor($seconds / $day);
             $seconds -= $day * $days;
             $interval_spec .= $days . 'D';
@@ -824,13 +824,13 @@ class SwatDate extends DateTime implements Stringable
         if ($seconds > 0 || $interval_spec === 'P') {
             $interval_spec .= 'T';
 
-            if ($seconds > $hour) {
+            if ($seconds >= $hour) {
                 $hours = floor($seconds / $hour);
                 $seconds -= $hour * $hours;
                 $interval_spec .= $hours . 'H';
             }
 
-            if ($seconds > $minute) {
+            if ($seconds >= $minute) {
                 $minutes = floor($seconds / $minute);
                 $seconds -= $minute * $minutes;
                 $interval_spec .= $minutes . 'M';

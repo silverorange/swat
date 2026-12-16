@@ -18,6 +18,10 @@ use PHPUnit\Framework\TestCase;
 #[CoversMethod(SwatDate::class, 'subtractStrictMonths')]
 #[CoversMethod(SwatDate::class, 'formatLikeIntl')]
 #[CoversMethod(SwatDate::class, 'getMonthName')]
+#[CoversMethod(SwatDate::class, 'getIntervalFromSeconds')]
+#[CoversMethod(SwatDate::class, 'getHumanReadableDateDiff')]
+#[CoversMethod(SwatDate::class, 'getHumanReadableDateDiffWithWeeks')]
+#[CoversMethod(SwatDate::class, 'getHumanReadableDateDiffWithWeeksAndDays')]
 class SwatDateTest extends TestCase
 {
     private string $default_time_zone;
@@ -324,6 +328,118 @@ class SwatDateTest extends TestCase
         $this->assertSame(
             'March 15',
             $this->date()->formatLikeIntl('MMMM d', null, 'en_US'),
+        );
+    }
+
+    #[Test]
+    #[DataProvider('intervalProvider')]
+    public function intervalFromSeconds(float|int $seconds, string $expected): void
+    {
+        $this->assertSame(
+            $expected,
+            SwatDate::getIntervalFromSeconds($seconds)->format(
+                '%yy %mm %dd %hh %ii %ss',
+            ),
+        );
+    }
+
+    /**
+     * @return array<string, array{0: float|int, 1: string}>
+     */
+    public static function intervalProvider(): array
+    {
+        return [
+            'zero'                      => [0, '0y 0m 0d 0h 0i 0s'],
+            'one second'                => [1, '0y 0m 0d 0h 0i 1s'],
+            'under a minute'            => [59, '0y 0m 0d 0h 0i 59s'],
+            'exactly a minute'          => [60, '0y 0m 0d 0h 1i 0s'],
+            'a minute and a second'     => [61, '0y 0m 0d 0h 1i 1s'],
+            'under an hour'             => [3599, '0y 0m 0d 0h 59i 59s'],
+            'exactly an hour'           => [3600, '0y 0m 0d 1h 0i 0s'],
+            'an hour and a second'      => [3601, '0y 0m 0d 1h 0i 1s'],
+            'under a day'               => [86399, '0y 0m 0d 23h 59i 59s'],
+            'exactly a day'             => [86400, '0y 0m 1d 0h 0i 0s'],
+            'a day and a second'        => [86401, '0y 0m 1d 0h 0i 1s'],
+            'a mixed amount'            => [90061, '0y 0m 1d 1h 1i 1s'],
+            'under a month'             => [2591999, '0y 0m 29d 23h 59i 59s'],
+            'exactly a month'           => [2592000, '0y 1m 0d 0h 0i 0s'],
+            'a month and a second'      => [2592001, '0y 1m 0d 0h 0i 1s'],
+            'under a year'              => [31535999, '0y 12m 4d 23h 59i 59s'],
+            'exactly a year'            => [31536000, '1y 0m 0d 0h 0i 0s'],
+            'a year and a second'       => [31536001, '1y 0m 0d 0h 0i 1s'],
+            'exactly two years'         => [63072000, '2y 0m 0d 0h 0i 0s'],
+            'a year, a month and a day' => [
+                31536000 + 2592000 + 86400,
+                '1y 1m 1d 0h 0i 0s',
+            ],
+            'negative is made positive' => [-5, '0y 0m 0d 0h 0i 5s'],
+            'negative exact unit'       => [-3600, '0y 0m 0d 1h 0i 0s'],
+            'fractions are dropped'     => [1.7, '0y 0m 0d 0h 0i 1s'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('humanReadableDifferenceProvider')]
+    public function humanReadableDifferenceUsesTheLargestWholeUnit(
+        string $from,
+        string $to,
+        string $expected,
+    ): void {
+        $this->assertSame(
+            $expected,
+            $this->date($from)->getHumanReadableDateDiff($this->date($to)),
+        );
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string, 2: string}>
+     */
+    public static function humanReadableDifferenceProvider(): array
+    {
+        return [
+            'seconds'              => ['2024-03-15 13:45:30', '2024-03-15 13:46:29', '59 seconds'],
+            'exactly a minute'     => ['2024-03-15 13:45:30', '2024-03-15 13:46:30', '1 minute'],
+            'exactly an hour'      => ['2024-03-15 13:45:30', '2024-03-15 14:45:30', '1 hour'],
+            'exactly a day'        => ['2024-03-15 13:45:30', '2024-03-16 13:45:30', '1 day'],
+            'exactly two days'     => ['2024-03-15 13:45:30', '2024-03-17 13:45:30', '2 days'],
+            'a day and a second'   => ['2024-03-15 13:45:30', '2024-03-16 13:45:31', '1 day'],
+            'exactly thirty days'  => ['2024-03-01 00:00:00', '2024-03-31 00:00:00', '1 month'],
+            'exactly a year'       => ['2023-03-15 00:00:00', '2024-03-14 00:00:00', '1 year'],
+            'direction is ignored' => ['2024-03-16 13:45:30', '2024-03-15 13:45:30', '1 day'],
+        ];
+    }
+
+    #[Test]
+    public function humanReadableDifferenceWithWeeksAtExactBoundaries(): void
+    {
+        $this->assertSame(
+            '1 hour',
+            $this->date('2024-03-15 13:45:30')->getHumanReadableDateDiffWithWeeks(
+                $this->date('2024-03-15 14:45:30'),
+            ),
+        );
+        $this->assertSame(
+            '1 week',
+            $this->date('2024-03-15 13:45:30')->getHumanReadableDateDiffWithWeeks(
+                $this->date('2024-03-22 13:45:30'),
+            ),
+        );
+    }
+
+    #[Test]
+    public function humanReadableDifferenceWithWeeksAndDaysAtExactBoundaries(): void
+    {
+        $this->assertSame(
+            '1 day',
+            $this->date('2024-03-15 13:45:30')->getHumanReadableDateDiffWithWeeksAndDays(
+                $this->date('2024-03-16 13:45:30'),
+            ),
+        );
+        $this->assertSame(
+            '1 week and 2 days',
+            $this->date('2024-03-15 13:45:30')->getHumanReadableDateDiffWithWeeksAndDays(
+                $this->date('2024-03-24 13:45:30'),
+            ),
         );
     }
 }
