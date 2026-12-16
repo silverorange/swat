@@ -436,6 +436,7 @@ class SwatI18NLocaleTest extends TestCase
             '1 follows, space'  => [1, false, true, '+1.00 $'],
             '2 precedes'        => [2, true, false, '$1.00+'],
             '2 precedes, space' => [2, true, true, '$ 1.00+'],
+            '2 follows'         => [2, false, false, '1.00$+'],
             '2 follows, space'  => [2, false, true, '1.00 $+'],
             '3 precedes'        => [3, true, false, '+$1.00'],
             '3 precedes, space' => [3, true, true, '+$ 1.00'],
@@ -709,6 +710,39 @@ class SwatI18NLocaleTest extends TestCase
         }
     }
 
+    #[Test]
+    public function parseUsesLocaleNegativeSignAndHyphen(): void
+    {
+        $locale = self::makeLocale(['negative_sign' => '−']);
+
+        $this->assertSame(-5.5, $locale->parseFloat('−5.5'));
+        $this->assertSame(-5.5, $locale->parseFloat('5.5−'));
+        $this->assertSame(-5.5, $locale->parseFloat('-5.5'));
+        $this->assertSame(-1234, $locale->parseInteger('−1,234'));
+        $this->assertSame(-1234.5, $locale->parseCurrency('−$1,234.50'));
+        $this->assertSame(5.5, $locale->parseFloat('5.5'));
+    }
+
+    #[Test]
+    public function parseHandlesMultiCharacterNegativeSign(): void
+    {
+        $locale = self::makeLocale(['negative_sign' => '--']);
+
+        $this->assertSame(-5.5, $locale->parseFloat('--5.5'));
+        $this->assertSame(-5.5, $locale->parseFloat('-5.5'));
+    }
+
+    #[Test]
+    public function negativeValuesRoundTripWithNonHyphenSign(): void
+    {
+        $locale = self::makeLocale(['negative_sign' => '−']);
+
+        $formatted = $locale->formatCurrency(-1234.5);
+
+        $this->assertSame('−$1,234.50', $formatted);
+        $this->assertSame(-1234.5, $locale->parseCurrency($formatted));
+    }
+
     // Real system locales
 
     #[Test]
@@ -826,5 +860,41 @@ class SwatI18NLocaleTest extends TestCase
         }
 
         $this->markTestSkipped('No en_US UTF-8 locale installed.');
+    }
+
+    #[Test]
+    public function setlocaleAcceptsArrayOfLocales(): void
+    {
+        $result = SwatI18NLocale::setlocale(
+            LC_ALL,
+            ['xx_NOT_A_LOCALE.NOPE', 'C'],
+        );
+
+        $this->assertSame('C', $result);
+    }
+
+    #[Test]
+    public function setlocaleReturnsFalseWhenNoLocaleInArrayIsValid(): void
+    {
+        $this->assertFalse(
+            SwatI18NLocale::setlocale(LC_ALL, ['xx_NOT_A_LOCALE.NOPE']),
+        );
+    }
+
+    #[Test]
+    public function getAcceptsArrayOfLocales(): void
+    {
+        $locale = SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'C']);
+
+        $this->assertSame('C', (string) $locale);
+    }
+
+    #[Test]
+    public function getThrowsWhenNoLocaleInArrayIsValid(): void
+    {
+        $this->expectException(SwatException::class);
+        $this->expectExceptionMessage('xx_NOT_A_LOCALE.NOPE, yy_ALSO_NOT.NOPE');
+
+        SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'yy_ALSO_NOT.NOPE']);
     }
 }

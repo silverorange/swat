@@ -164,6 +164,11 @@ class SwatI18NLocale extends SwatObject
             'LC_MESSAGES' => LC_MESSAGES,
         ];
 
+        if (is_array($locale)) {
+            // native setlocale() uses the first valid locale in the array
+            return setlocale($category, $locale);
+        }
+
         $parts = explode(';', $locale);
         if ($category === LC_ALL && count($parts) > 1) {
             // Handle case when LC_ALL is undefined and we're passing a giant
@@ -423,9 +428,9 @@ class SwatI18NLocale extends SwatObject
                     } else {
                         $formatted_value = sprintf(
                             '%s%s%s',
-                            $sign,
                             $formatted_value,
                             $symbol,
+                            $sign,
                         );
                     }
                 }
@@ -1136,8 +1141,15 @@ class SwatI18NLocale extends SwatObject
             $negative_sign = $n_sign;
         }
 
+        // A hyphen is always accepted as a negative sign, even when the locale
+        // uses a different one (for example U+2212 in sv_SE or fi_FI).
+        $negative_signs = array_values(array_unique([$negative_sign, '-']));
+
         // filter out all chars except for digits and negative formatting chars
-        $char_class = '0-9' . preg_quote($negative_sign, '/');
+        $char_class = '0-9';
+        foreach ($negative_signs as $sign) {
+            $char_class .= preg_quote($sign, '/');
+        }
         if ($n_sign_position === 0) {
             $char_class = '()' . $char_class;
         }
@@ -1145,10 +1157,10 @@ class SwatI18NLocale extends SwatObject
         $filtered = preg_replace($exp, '', $string);
 
         if ($filtered != '') {
-            if ($filtered[0] === '-' || mb_substr($filtered, -1) === '-') {
+            if ($this->hasNegativeSignAtEdge($filtered, $negative_signs)) {
                 // always allow parsing by negative sign
                 $negative = true;
-                $string = str_replace($negative_sign, '', $string);
+                $string = str_replace($negative_signs, '', $string);
             } elseif (
                 $n_sign_position === 0
                 && $filtered[0] === '('
@@ -1165,6 +1177,30 @@ class SwatI18NLocale extends SwatObject
         }
 
         return $string;
+    }
+
+    /**
+     * Whether a filtered numeric string starts or ends with a negative sign.
+     *
+     * @param string        $filtered       the string to check
+     * @param array<string> $negative_signs the accepted negative signs. Signs
+     *                                      may be multi-byte or multi-character.
+     */
+    protected function hasNegativeSignAtEdge(
+        string $filtered,
+        array $negative_signs,
+    ): bool {
+        foreach ($negative_signs as $sign) {
+            if (
+                $sign !== ''
+                && (str_starts_with($filtered, $sign)
+                    || str_ends_with($filtered, $sign))
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -1265,8 +1301,9 @@ class SwatI18NLocale extends SwatObject
             $this->preferred_locale = self::setlocale(LC_ALL, $this->locale);
             if ($this->preferred_locale === false) {
                 throw new SwatException(
-                    "The locale {$this->locale} is not "
-                        . 'valid for this operating system.',
+                    'The locale '
+                        . implode(', ', (array) $this->locale)
+                        . ' is not valid for this operating system.',
                 );
             }
         }
