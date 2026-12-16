@@ -732,11 +732,57 @@ class SwatI18NLocale extends SwatObject
     }
 
     /**
+     * Converts the "not available" marker used by some C libraries to
+     * CHAR_MAX.
+     *
+     * POSIX says a numeric localeconv() field that is not available in the
+     * locale is CHAR_MAX. Some C libraries, such as musl, report -1 instead.
+     * -1 is never a valid value for these fields, so it is treated as not
+     * available, and the checks against CHAR_MAX elsewhere in this class work
+     * on every platform.
+     *
+     * @param array $lc the localeconv() array
+     *
+     * @return array the localeconv() array with -1 values replaced by CHAR_MAX
+     */
+    protected function normalizeUnsetValues(array $lc)
+    {
+        $fields = [
+            'int_frac_digits',
+            'frac_digits',
+            'p_cs_precedes',
+            'p_sep_by_space',
+            'n_cs_precedes',
+            'n_sep_by_space',
+            'p_sign_posn',
+            'n_sign_posn',
+        ];
+
+        foreach ($fields as $field) {
+            if (isset($lc[$field]) && $lc[$field] === -1) {
+                $lc[$field] = CHAR_MAX;
+            }
+        }
+
+        foreach (['grouping', 'mon_grouping'] as $field) {
+            if (isset($lc[$field]) && is_array($lc[$field])) {
+                foreach ($lc[$field] as $key => $value) {
+                    if ($value === -1) {
+                        $lc[$field][$key] = CHAR_MAX;
+                    }
+                }
+            }
+        }
+
+        return $lc;
+    }
+
+    /**
      * Builds the locale info array for this locale.
      */
     protected function buildLocaleInfo()
     {
-        $this->locale_info = localeconv();
+        $this->locale_info = $this->normalizeUnsetValues(localeconv());
 
         // convert locale info to UTF-8
         $character_encoding = $this->detectCharacterEncoding();

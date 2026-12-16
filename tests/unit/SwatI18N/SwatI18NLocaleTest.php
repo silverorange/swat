@@ -489,6 +489,69 @@ class SwatI18NLocaleTest extends TestCase
     }
 
     #[Test]
+    public function unsetValuesReportedAsMinusOneAreTreatedAsCharMax(): void
+    {
+        // some C libraries (musl) report -1 rather than CHAR_MAX for fields
+        // that are not available in the locale
+        $reflection = new ReflectionClass(SwatI18NLocale::class);
+        $normalize = $reflection->getMethod('normalizeUnsetValues');
+
+        $lc = $normalize->invoke(
+            $reflection->newInstanceWithoutConstructor(),
+            array_merge(self::usInfo(), [
+                'int_frac_digits' => -1,
+                'frac_digits'     => -1,
+                'p_cs_precedes'   => -1,
+                'p_sep_by_space'  => -1,
+                'n_cs_precedes'   => -1,
+                'n_sep_by_space'  => -1,
+                'p_sign_posn'     => -1,
+                'n_sign_posn'     => -1,
+                'grouping'        => [3, -1],
+                'mon_grouping'    => [3, -1],
+            ]),
+        );
+
+        foreach (
+            [
+                'int_frac_digits',
+                'frac_digits',
+                'p_cs_precedes',
+                'p_sep_by_space',
+                'n_cs_precedes',
+                'n_sep_by_space',
+                'p_sign_posn',
+                'n_sign_posn',
+            ] as $field
+        ) {
+            $this->assertSame(CHAR_MAX, $lc[$field], $field);
+        }
+
+        $this->assertSame([3, CHAR_MAX], $lc['grouping']);
+        $this->assertSame([3, CHAR_MAX], $lc['mon_grouping']);
+
+        // a locale built from that data formats with the defaults instead of
+        // throwing or rounding to a negative number of digits
+        $locale = self::makeLocale($lc);
+        $this->assertSame('$1,234.57', $locale->formatCurrency(1234.567));
+        $this->assertSame('-$1,234.00', $locale->formatCurrency(-1234));
+    }
+
+    #[Test]
+    public function normalizingUnsetValuesKeepsValidValues(): void
+    {
+        $reflection = new ReflectionClass(SwatI18NLocale::class);
+        $lc = $reflection
+            ->getMethod('normalizeUnsetValues')
+            ->invoke(
+                $reflection->newInstanceWithoutConstructor(),
+                self::usInfo(),
+            );
+
+        $this->assertSame(self::usInfo(), $lc);
+    }
+
+    #[Test]
     public function formatCurrencyUsesNegativeFormatForNegativeValues(): void
     {
         $locale = self::makeLocale([
