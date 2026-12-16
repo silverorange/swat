@@ -319,6 +319,24 @@ class SwatI18NLocaleTest extends TestCase
                 ['grouping' => [3, CHAR_MAX]],
                 '1234,567',
             ],
+            'CHAR_MAX grouping with a small value' => [
+                999,
+                0,
+                ['grouping' => [3, CHAR_MAX]],
+                '999',
+            ],
+            'CHAR_MAX grouping with a single digit' => [
+                1,
+                0,
+                ['grouping' => [3, CHAR_MAX]],
+                '1',
+            ],
+            'CHAR_MAX grouping with exactly one group' => [
+                1000,
+                0,
+                ['grouping' => [3, CHAR_MAX]],
+                '1,000',
+            ],
         ];
     }
 

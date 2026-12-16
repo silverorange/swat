@@ -918,9 +918,13 @@ class SwatI18NLocale extends SwatObject
             // last grouping repeats until integer part is finished
             $grouping = array_shift($groupings);
 
-            // a grouping of CHAR_MAX means no more grouping
+            // a grouping of CHAR_MAX means no more grouping. If the previous
+            // groupings already consumed the whole integer part there is
+            // nothing left to add.
             if ($grouping === CHAR_MAX) {
-                array_push($grouping_values, $grouping_total);
+                if ($grouping_total > 0) {
+                    array_push($grouping_values, $grouping_total);
+                }
             } else {
                 // a grouping of 0 means use previous grouping
                 if ($grouping === 0) {
