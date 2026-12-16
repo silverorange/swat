@@ -134,7 +134,7 @@ Set `zend.exception_ignore_args = On` in production, and mark sensitive paramete
 
 #### `roundToEven()` is deprecated and now rounds correctly ([#189](https://github.com/silverorange/swat/pull/189))
 
-`SwatNumber::roundToEven()` and the protected `SwatI18NLocale::roundToEven()` now call PHP's `round()` with `PHP_ROUND_HALF_EVEN`. The old implementations returned wrong results for some values, so results can change. Both methods are deprecated and will be removed in a future release. Call `round($value, $fractional_digits, PHP_ROUND_HALF_EVEN)` instead, and do the same in any subclass that overrides `SwatI18NLocale::roundToEven()`, since `formatCurrency()` no longer calls it.
+`SwatNumber::roundToEven()` and the protected `SwatI18NLocale::roundToEven()` now call PHP's `round()` with `PHP_ROUND_HALF_EVEN`. The old implementations returned wrong results for some values, so results can change. Both methods are deprecated and will be removed in a future release. Call `round($value, $fractional_digits, PHP_ROUND_HALF_EVEN)` instead. `SwatI18NLocale::formatCurrency()` still calls the protected `roundToEven()`, so a subclass that overrides it keeps working for now. Once the method is removed, `formatCurrency()` will call `round()` directly and an override will no longer have any effect.
 
 #### `SwatI18NLocale::formatCurrency()` output changes ([#189](https://github.com/silverorange/swat/pull/189))
 
