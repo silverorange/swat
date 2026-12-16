@@ -82,9 +82,26 @@ class SwatTreeFlydownNode extends SwatTreeNode
         parent::addChild($child);
     }
 
+    /**
+     * Converts a data tree into a tree of flydown nodes.
+     *
+     * The value, title and content type of each node are kept. The
+     * sensitivity of a data tree node is not, because {@link SwatOption} has
+     * no such property.
+     *
+     * @param SwatDataTreeNode $tree the data tree to convert
+     *
+     * @return SwatTreeFlydownNode the converted tree
+     */
     public static function convertFromDataTree(SwatDataTreeNode $tree): SwatTreeFlydownNode
     {
-        $new_tree = new SwatTreeFlydownNode($tree->value, $tree->title);
+        $new_tree = new SwatTreeFlydownNode(
+            new SwatOption(
+                value: $tree->value,
+                title: $tree->title,
+                content_type: $tree->content_type,
+            ),
+        );
 
         foreach ($tree->getChildren() as $child_node) {
             $new_tree->addChild(self::convertFromDataTree($child_node));
