@@ -450,6 +450,23 @@ class SwatI18NLocaleTest extends TestCase
     }
 
     #[Test]
+    public function formatCurrencyDefaultsMissingSymbolPlacementToPreceding(): void
+    {
+        $this->assertSame(
+            '$+1.00',
+            self::makeLocale()->formatCurrency(
+                value: 1,
+                international: false,
+                format: [
+                    'p_sign'          => '+',
+                    'p_sign_position' => 4,
+                    'p_cs_precedes'   => CHAR_MAX,
+                ],
+            ),
+        );
+    }
+
+    #[Test]
     public function formatCurrencyUsesNegativeFormatForNegativeValues(): void
     {
         $locale = self::makeLocale([

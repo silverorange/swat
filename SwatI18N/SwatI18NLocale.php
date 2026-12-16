@@ -312,7 +312,7 @@ class SwatI18NLocale extends SwatObject
 
         // default currency symbol position if locale is missing value
         if ($cs_precedes === CHAR_MAX) {
-            $sign_position = true;
+            $cs_precedes = true;
         }
 
         // default separate by space if locale is missing value
