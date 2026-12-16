@@ -2,7 +2,7 @@
 
 Breaking changes in Swat, and what to do about them when upgrading. Versions follow [Semantic Versioning](https://semver.org/).
 
-## 8.0.0 (unreleased)
+## 8.0.0 (2026-12-16)
 
 Changes since 7.10.0.
 
