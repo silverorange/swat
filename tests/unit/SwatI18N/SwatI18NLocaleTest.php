@@ -23,6 +23,13 @@ class SwatI18NLocaleTest extends TestCase
     protected function setUp(): void
     {
         $this->original_locale = SwatI18NLocale::setlocale(LC_ALL, '0');
+
+        // get() caches locale objects in a private static array; clear it so
+        // tests do not depend on the order they run in.
+        (new ReflectionProperty(SwatI18NLocale::class, 'locales'))->setValue(
+            null,
+            [],
+        );
     }
 
     protected function tearDown(): void
@@ -904,6 +911,38 @@ class SwatI18NLocaleTest extends TestCase
         $locale = SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'C']);
 
         $this->assertSame('C', (string) $locale);
+    }
+
+    #[Test]
+    public function getDoesNotCacheInvalidLocalesFromAnArray(): void
+    {
+        SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'C']);
+
+        $this->expectException(SwatException::class);
+
+        SwatI18NLocale::get('xx_NOT_A_LOCALE.NOPE');
+    }
+
+    #[Test]
+    public function getUsesTheFirstValidLocaleInAnArrayEvenIfALaterOneIsCached(): void
+    {
+        $name = $this->requireSystemLocale();
+        SwatI18NLocale::setlocale(LC_ALL, 'C');
+        $c = SwatI18NLocale::get('C');
+
+        $locale = SwatI18NLocale::get([$name, 'C']);
+
+        $this->assertNotSame($c, $locale);
+        $this->assertSame(SwatI18NLocale::get($name), $locale);
+    }
+
+    #[Test]
+    public function getReturnsTheCachedLocaleForAnArray(): void
+    {
+        $first = SwatI18NLocale::get(['xx_NOT_A_LOCALE.NOPE', 'C']);
+
+        $this->assertSame($first, SwatI18NLocale::get(['C']));
+        $this->assertSame($first, SwatI18NLocale::get('C'));
     }
 
     #[Test]

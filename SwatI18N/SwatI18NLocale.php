@@ -96,41 +96,49 @@ class SwatI18NLocale extends SwatObject
      */
     public static function get($locale = null)
     {
-        $locale_object = null;
-
         if ($locale === null) {
             $locale_key = self::setlocale(LC_ALL, '0');
+            if (!array_key_exists($locale_key, self::$locales)) {
+                $locale_object = new SwatI18NLocale();
+                self::$locales[$locale_object->__toString()]
+                    = $locale_object;
+
+                return $locale_object;
+            }
+
+            return self::$locales[$locale_key];
+        }
+
+        if (!is_array($locale)) {
+            if (!array_key_exists($locale, self::$locales)) {
+                self::$locales[$locale] = new SwatI18NLocale($locale);
+            }
+
+            return self::$locales[$locale];
+        }
+
+        // Use the first valid locale in the array. Only the identifier that
+        // was actually valid is cached, so invalid identifiers are never
+        // mapped to some other locale.
+        foreach ($locale as $locale_key) {
             if (array_key_exists($locale_key, self::$locales)) {
-                $locale_object = self::$locales[$locale_key];
+                return self::$locales[$locale_key];
             }
-        } elseif (is_array($locale)) {
-            foreach ($locale as $locale_key) {
-                if (array_key_exists($locale_key, self::$locales)) {
-                    $locale_object = self::$locales[$locale_key];
-                    break;
-                }
-            }
-        } else {
-            if (array_key_exists($locale, self::$locales)) {
-                $locale_object = self::$locales[$locale];
+
+            try {
+                self::$locales[$locale_key] = new SwatI18NLocale($locale_key);
+
+                return self::$locales[$locale_key];
+            } catch (SwatException) {
+                // try the next identifier
             }
         }
 
-        if ($locale_object === null) {
-            $locale_object = new SwatI18NLocale($locale);
-            if ($locale === null) {
-                $locale_key = $locale_object->__toString();
-                self::$locales[$locale_key] = $locale_object;
-            } elseif (is_array($locale)) {
-                foreach ($locale as $locale_key) {
-                    self::$locales[$locale_key] = $locale_object;
-                }
-            } else {
-                self::$locales[$locale] = $locale_object;
-            }
-        }
-
-        return $locale_object;
+        throw new SwatException(
+            'The locale '
+                . implode(', ', $locale)
+                . ' is not valid for this operating system.',
+        );
     }
 
     /**
