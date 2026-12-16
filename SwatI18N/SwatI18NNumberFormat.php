@@ -48,7 +48,7 @@ class SwatI18NNumberFormat extends SwatObject
      * ?>
      * </code>
      *
-     * @param array $format the format information with which to override thss
+     * @param array $format the format information with which to override this
      *                      format
      *
      * @return SwatI18NNumberFormat a copy of this number format with the

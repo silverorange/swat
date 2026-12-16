@@ -19,7 +19,7 @@ class SwatI18NCurrencyFormat extends SwatI18NNumberFormat
     public $fractional_digits;
 
     /**
-     * Whether or not currency symbol preceds a positive value.
+     * Whether or not currency symbol precedes a positive value.
      *
      * True if <code>$symbol</code> precedes a positive value, false if it
      * succeeds one.
@@ -29,7 +29,7 @@ class SwatI18NCurrencyFormat extends SwatI18NNumberFormat
     public $p_cs_precedes;
 
     /**
-     * Whether or not currency symbol preceds a negative value.
+     * Whether or not currency symbol precedes a negative value.
      *
      * True if <code>$symbol</code> precedes a negative value, false if it
      * succeeds one.

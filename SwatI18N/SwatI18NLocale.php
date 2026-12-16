@@ -826,7 +826,7 @@ class SwatI18NLocale extends SwatObject
     }
 
     /**
-     * Builds the internatiobal currency format for this locale.
+     * Builds the international currency format for this locale.
      */
     protected function buildInternationalCurrencyFormat()
     {
@@ -1213,7 +1213,7 @@ class SwatI18NLocale extends SwatObject
     }
 
     /**
-     * Recursivly converts the character encoding of all strings in an array.
+     * Recursively converts the character encoding of all strings in an array.
      *
      * @param string $from  the character encoding to convert from
      * @param string $to    the character encoding to convert to
