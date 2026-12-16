@@ -45,9 +45,9 @@ class SwatNavBar extends SwatControl implements Countable
     /**
      * Creates a SwatNavBarEntry and adds it to the end of this navigation bar.
      *
-     * @param string $title        the entry title
-     * @param string $link         an optional entry URI
-     * @param string $content_type an optional content type for the entry title
+     * @param string|null $title        the entry title
+     * @param string|null $link         an optional entry URI
+     * @param string      $content_type an optional content type for the entry title
      */
     public function createEntry(
         $title,
@@ -228,8 +228,7 @@ class SwatNavBar extends SwatControl implements Countable
      * If more entries are to be popped than currently exist, an exception is
      * thrown. If the number is zero or negative, no entries are popped.
      *
-     * @param $number integer number of entries to pop off this navigational
-     *                bar
+     * @param int $number number of entries to pop off this navigational bar
      *
      * @return array an array of SwatNavBarEntry objects that were popped off
      *               the navagational bar
