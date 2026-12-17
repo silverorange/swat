@@ -357,6 +357,10 @@ class SwatDate extends DateTime implements Stringable
 
         static $formatters = [];
 
+        // Resolve the default locale now so the formatter cache is keyed by
+        // the locale actually used, even if the default locale changes.
+        $locale ??= Locale::getDefault();
+
         if (!isset($formatters[$locale])) {
             $formatters[$locale] = new IntlDateFormatter(
                 $locale,
@@ -799,19 +803,19 @@ class SwatDate extends DateTime implements Stringable
 
         $interval_spec = 'P';
 
-        if ($seconds > $year) {
+        if ($seconds >= $year) {
             $years = floor($seconds / $year);
             $seconds -= $year * $years;
             $interval_spec .= $years . 'Y';
         }
 
-        if ($seconds > $month) {
+        if ($seconds >= $month) {
             $months = floor($seconds / $month);
             $seconds -= $month * $months;
             $interval_spec .= $months . 'M';
         }
 
-        if ($seconds > $day) {
+        if ($seconds >= $day) {
             $days = floor($seconds / $day);
             $seconds -= $day * $days;
             $interval_spec .= $days . 'D';
@@ -820,13 +824,13 @@ class SwatDate extends DateTime implements Stringable
         if ($seconds > 0 || $interval_spec === 'P') {
             $interval_spec .= 'T';
 
-            if ($seconds > $hour) {
+            if ($seconds >= $hour) {
                 $hours = floor($seconds / $hour);
                 $seconds -= $hour * $hours;
                 $interval_spec .= $hours . 'H';
             }
 
-            if ($seconds > $minute) {
+            if ($seconds >= $minute) {
                 $minutes = floor($seconds / $minute);
                 $seconds -= $minute * $minutes;
                 $interval_spec .= $minutes . 'M';
@@ -931,19 +935,21 @@ class SwatDate extends DateTime implements Stringable
         $options = self::ISO_EXTENDED | self::ISO_TIME_ZONE,
     ): string {
         if (($options & self::ISO_EXTENDED) === self::ISO_EXTENDED) {
-            $format = self::DF_ISO_8601_EXTENDED;
+            $format_id = self::DF_ISO_8601_EXTENDED;
         } else {
-            $format = self::DF_ISO_8601_BASIC;
+            $format_id = self::DF_ISO_8601_BASIC;
         }
 
+        $format = $format_id;
+
         if (($options & self::ISO_MICROTIME) === self::ISO_MICROTIME) {
-            $format = self::getFormatById($format) . '.u';
+            $format = self::getFormatById($format_id) . '.u';
         }
 
         $date = $this->format($format);
 
         if (($options & self::ISO_TIME_ZONE) === self::ISO_TIME_ZONE) {
-            $date .= $this->getFormattedOffsetById($format);
+            $date .= $this->getFormattedOffsetById($format_id);
         }
 
         return $date;
@@ -974,19 +980,18 @@ class SwatDate extends DateTime implements Stringable
             case self::DF_ISO_8601_BASIC:
             case self::DF_ISO_8601_EXTENDED:
             case self::DF_RFC_2822:
-                $offset = $this->getOffset();
-                $offset = intval(floor($offset / 60)); // minutes
+                // whole minutes, truncated towards zero so that the hours
+                // and minutes of a negative offset share the same sign
+                $offset = intdiv($this->getOffset(), 60);
 
                 if ($offset === 0) {
                     $offset = 'Z';
                 } else {
-                    $offset_hours = floor($offset / 60);
-                    $offset_minutes = abs($offset % 60);
-
                     $offset = sprintf(
-                        '%+03.0d:%02.0d',
-                        $offset_hours,
-                        $offset_minutes,
+                        '%s%02d:%02d',
+                        $offset < 0 ? '-' : '+',
+                        intdiv(abs($offset), 60),
+                        abs($offset) % 60,
                     );
                 }
 
@@ -1362,7 +1367,12 @@ class SwatDate extends DateTime implements Stringable
     public function addSeconds($seconds): DateTime
     {
         $seconds = (float) $seconds;
-        $interval = new DateInterval('PT' . abs($seconds) . 'S');
+        $whole_seconds = floor(abs($seconds));
+
+        // DateInterval specs only accept whole seconds, so fractions are
+        // added as microseconds.
+        $interval = new DateInterval('PT' . $whole_seconds . 'S');
+        $interval->f = round(abs($seconds) - $whole_seconds, 6);
 
         if ($seconds < 0) {
             $interval->invert = 1;
@@ -1557,6 +1567,7 @@ class SwatDate extends DateTime implements Stringable
     public function addStrictMonths($months)
     {
         $months = (int) $months;
+        $requested_months = $months;
 
         $years = (int) ($months / 12);
         $months = $months % 12;
@@ -1575,13 +1586,21 @@ class SwatDate extends DateTime implements Stringable
         $success = $this->setCheckedDate($year, $month, $this->getDay());
 
         if (!$success) {
-            throw new Exception(
-                sprintf(
-                    'Can not add %d whole months to %s.',
-                    $months,
+            if ($requested_months < 0) {
+                $message = sprintf(
+                    'Can not subtract %d whole months from %s.',
+                    abs($requested_months),
                     $this->format('c'),
-                ),
-            );
+                );
+            } else {
+                $message = sprintf(
+                    'Can not add %d whole months to %s.',
+                    $requested_months,
+                    $this->format('c'),
+                );
+            }
+
+            throw new Exception($message);
         }
 
         return $this;
