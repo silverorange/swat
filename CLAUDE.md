@@ -68,6 +68,7 @@ Translations are in `po/` (source) and `locale/` (compiled). `SwatI18N*` classes
   SomeClass::removePrefix(path: $key, prefix: $root);
   ```
   A call that passes one argument, or two of different types, is written positionally. Arguments that fill a variadic parameter cannot be named, so they stay positional. This applies only to calls you are writing or already changing. Don't go back and convert existing calls elsewhere just to satisfy the rule, and don't flag unchanged code for it in reviews.
+- **Nullable types use the `?` shorthand.** In native types and in docblocks, write `?string`, `?array<string, mixed>` and `?object`, not `string|null`. A union of several types plus null stays a union (`int|string|null`), as does anything else that isn't a single type and null. This applies only to types you are writing or already changing. Don't go back and convert existing types elsewhere just to satisfy the rule, and don't flag unchanged code for it in reviews.
 
 ## Testing
 

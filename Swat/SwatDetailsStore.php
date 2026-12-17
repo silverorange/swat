@@ -33,11 +33,11 @@ class SwatDetailsStore extends SwatObject
     /**
      * Creates a new details store.
      *
-     * @param stdClass $base_object optional. The object to initialize this
-     *                              details store with. Properties in this
-     *                              details store will be taken from the base
-     *                              object unless they are manually set on
-     *                              this details store.
+     * @param ?object $base_object optional. The object to initialize this
+     *                             details store with. Properties in this
+     *                             details store will be taken from the base
+     *                             object unless they are manually set on
+     *                             this details store.
      */
     public function __construct($base_object = null)
     {
