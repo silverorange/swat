@@ -129,8 +129,9 @@ class SwatNavBar extends SwatControl implements Countable
      *
      * @param int $position zero-based ordinal position of the entry to
      *                      fetch.  If position is negative, the entry
-     *                      position is counted from the end of the nav
-     *                      bar (-1 will return one from the end).  Use
+     *                      position is counted back from the last entry
+     *                      of the nav bar (-1 returns the entry before
+     *                      the last entry, -2 the one before that).  Use
      *                      getLastEntry() to get the last entry of the
      *                      nav bar.
      *
@@ -140,6 +141,8 @@ class SwatNavBar extends SwatControl implements Countable
      */
     public function getEntryByPosition($position)
     {
+        $requested_position = $position;
+
         if ($position < 0) {
             $position = count($this) + $position - 1;
         }
@@ -151,7 +154,7 @@ class SwatNavBar extends SwatControl implements Countable
         throw new SwatException(
             sprintf(
                 'Navbar does not contain an entry at position %s.',
-                $position,
+                $requested_position,
             ),
         );
     }
@@ -223,7 +226,7 @@ class SwatNavBar extends SwatControl implements Countable
      * Pops one or more entries off the end of this navigational bar.
      *
      * If more entries are to be popped than currently exist, an exception is
-     * thrown.
+     * thrown. If the number is zero or negative, no entries are popped.
      *
      * @param $number integer number of entries to pop off this navigational
      *                bar
@@ -235,6 +238,10 @@ class SwatNavBar extends SwatControl implements Countable
      */
     public function popEntries($number)
     {
+        if ($number <= 0) {
+            return [];
+        }
+
         if (count($this) < $number) {
             $count = count($this);
 
@@ -288,7 +295,7 @@ class SwatNavBar extends SwatControl implements Countable
         foreach ($this->entries as $entry) {
             // display separator
             if ($i > 1) {
-                echo SwatString::minimizeEntities($this->separator);
+                echo SwatString::minimizeEntities($this->separator ?? '');
             }
 
             // link all entries or link all but the last entry
